@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""Monitoring-layer worker — runs inside GitHub Actions.
+Scans the verified new list's product pages on amazon.eg and compares each
+live buy-box price against its recorded baseline (the verified price).
+Extraction is BUY-BOX-SCOPED ONLY — the same rule as the local pre-scan
+(watch_prescan.py Layers 1-2): an empty buy box yields no_price, never a
+price taken from elsewhere on the page. No page-level fallback exists here
+(no JSON-LD, no meta price, no other-sellers prices).
+
+Modes:
+  --gate            fetch the 6 golden pages and check for false prices
+  (default)         full scan; writes meta/monitor-status.json (summary +
+                    >=30% drop candidates) and a full results JSON whose
+                    path is given by --results (uploaded as an artifact).
+
+Baselines come from decrypting data/newlist-verified.txt.enc with the
+BACKUP_PASSPHRASE environment variable (an Actions secret locally; the
+passphrase file when run by hand with BACKUP_PASSPHRASE unset).
+"""
+import argparse
+import json
+import os
+import re
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from enc1 import decrypt_bytes  # noqa: E402
+from curl_cffi import requests as creq  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DROP_THRESHOLD = 0.30
+WORKERS = 12
+TIMEOUT = 30
+
+BLOCK_MARKERS = (
+    "Robot Check",
+    "validateCaptcha",
+    "Type the characters you see in this image",
+    "Enter the characters you see below",
+    "api-services-support@amazon.com",
+    "bm-verify",
+)
+
+OOS_MARKERS = (
+    "Currently unavailable",
+    "currently unavailable",
+    "Out of Stock",
+    "out of stock",
+    "غير متوفر",
+    "لا يتوفر",
+)
+
+CONTAINERS = (
+    "corePrice_feature_div",
+    "corePriceDisplay_desktop_feature_div",
+    "apex_desktop",
+    "buybox",
+    "desktop_buybox",
+    "priceToPay",
+)
+
+GOLDEN = {
+    "B08Y8VMLYL": "no_price",
+    "B085JVRCW2": "no_price",
+    "B0DTG93673": "no_price",
+    "B0DPRBBRQL": "no_price",
+    "B0BFF9KDL1": "no_price",
+    "B0CG26X7SX": "priced",   # control
+}
+
+_AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+_NUM_RE = re.compile(r"([0-9][0-9,]*\.?[0-9]{0,2})")
+_OFFSCREEN_RE = re.compile(r'<span class="a-offscreen">([^<]+)</span>')
+_PRICE_BLOCK_RE = re.compile(
+    r'<span class="a-price([^"]*)"[^>]*>(.*?)</span>\s*</span>', re.S)
+_WHOLE_RE = re.compile(r'a-price-whole">([0-9,\.]+)')
+_FRAC_RE = re.compile(r'a-price-fraction">([0-9]{1,2})')
+
+
+def parse_price(raw):
+    if raw is None:
+        return None
+    text = str(raw).translate(_AR_DIGITS)
+    m = _NUM_RE.search(text)
+    if not m:
+        return None
+    try:
+        val = float(m.group(1).replace(",", ""))
+    except ValueError:
+        return None
+    return val if 100 <= val <= 200_000 else None
+
+
+def _price_in_slice(html):
+    """First main (non-strikethrough) a-price inside an HTML slice."""
+    for m in _PRICE_BLOCK_RE.finditer(html):
+        classes, inner = m.group(1), m.group(2)
+        if "a-text-price" in classes:
+            continue  # crossed-out "was" price — never the selling price
+        off = _OFFSCREEN_RE.search(inner)
+        price = parse_price(off.group(1)) if off else None
+        if price:
+            return price
+        whole = _WHOLE_RE.search(inner)
+        frac = _FRAC_RE.search(inner)
+        if whole:
+            joined = whole.group(1).strip()
+            if frac:
+                joined += "." + frac.group(1)
+            price = parse_price(joined)
+            if price:
+                return price
+    return None
+
+
+def extract_price(html):
+    """Buy-box-scoped extraction only (Layers 1-2 of the local pre-scan)."""
+    # Layer 1 equivalents: legacy priceblock ids.
+    for pid in ("priceblock_ourprice", "priceblock_dealprice"):
+        m = re.search(rf'id="{pid}"[^>]*>([^<]+)<', html)
+        price = parse_price(m.group(1)) if m else None
+        if price:
+            return price
+    # Layer 2: inside buy-box containers only.
+    for cid in CONTAINERS:
+        idx = html.find(f'id="{cid}"')
+        if idx < 0:
+            continue
+        price = _price_in_slice(html[idx:idx + 9000])
+        if price:
+            return price
+    return None
+
+
+def classify(html, status_code, final_url, asin):
+    if status_code != 200 or any(m in html for m in BLOCK_MARKERS):
+        return {"status": "blocked", "price": None}
+    m = re.search(r"/dp/([A-Z0-9]{10})", final_url or "")
+    if m and m.group(1) != asin:
+        return {"status": "no_price", "price": None, "detail": "redirect"}
+    price = extract_price(html)
+    if price:
+        return {"status": "priced", "price": price}
+    if any(mk in html for mk in OOS_MARKERS):
+        return {"status": "out_of_stock", "price": None}
+    return {"status": "no_price", "price": None}
+
+
+def fetch_one(asin):
+    url = f"https://www.amazon.eg/dp/{asin}"
+    last = {"status": "blocked", "price": None}
+    for _ in range(2):
+        try:
+            r = creq.get(url, impersonate="chrome", timeout=TIMEOUT)
+            last = classify(r.text, r.status_code, str(r.url), asin)
+        except Exception:
+            last = {"status": "blocked", "price": None}
+        if last["status"] != "blocked":
+            break
+        time.sleep(1.5)
+    return asin, last
+
+
+def load_baselines():
+    enc_path = os.path.join(ROOT, "data", "newlist-verified.txt.enc")
+    with open(enc_path, "rb") as f:
+        text = decrypt_bytes(f.read()).decode("utf-8", "ignore")
+    items = {}
+    for line in text.splitlines():
+        if not line or line.startswith("#") or "|" not in line:
+            continue
+        parts = [p.strip() for p in line.split("|")]
+        if len(parts) < 4:
+            continue
+        asin, price = parts[2], parse_price(parts[3])
+        if re.fullmatch(r"[A-Z0-9]{10}", asin) and price:
+            items[asin] = {"name": parts[1], "baseline": price}
+    return items
+
+
+def run_gate():
+    print("golden gate: fetching 6 pages")
+    failures = 0
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        results = dict(ex.map(fetch_one, GOLDEN.keys()))
+    for asin, expected in GOLDEN.items():
+        got = results[asin]
+        line = f"  {asin}: {got['status']}"
+        if got["price"]:
+            line += f" @ {got['price']}"
+        if expected == "no_price" and got["status"] == "priced":
+            line += "  <-- FALSE PRICE — GATE FAIL"
+            failures += 1
+        elif expected == "priced" and got["status"] == "blocked":
+            line += "  (control blocked — not evaluated)"
+        elif expected == "priced" and got["status"] != "priced":
+            line += "  <-- CONTROL NOT PRICED — GATE FAIL"
+            failures += 1
+        print(line)
+    if failures:
+        print(f"gate: FAIL ({failures})")
+        return 1
+    print("gate: PASS — zero false prices")
+    return 0
+
+
+def run_scan(results_path):
+    baselines = load_baselines()
+    asins = list(baselines.keys())
+    print(f"monitor scan: {len(asins)} items")
+    t0 = time.time()
+    results = {}
+    with ThreadPoolExecutor(max_workers=WORKERS) as ex:
+        for asin, res in ex.map(fetch_one, asins):
+            results[asin] = res
+    counts = {"priced": 0, "blocked": 0, "no_price": 0, "out_of_stock": 0}
+    candidates = []
+    full = {}
+    for asin, res in results.items():
+        counts[res["status"]] = counts.get(res["status"], 0) + 1
+        base = baselines[asin]["baseline"]
+        entry = {"status": res["status"], "price": res["price"],
+                 "baseline": base}
+        if res["status"] == "priced" and res["price"] <= base * (1 - DROP_THRESHOLD):
+            drop = (base - res["price"]) / base
+            entry["drop_pct"] = round(drop * 100, 1)
+            candidates.append({"asin": asin, "name": baselines[asin]["name"],
+                               "baseline": base, "price": res["price"],
+                               "drop_pct": entry["drop_pct"]})
+        full[asin] = entry
+    candidates.sort(key=lambda c: -c["drop_pct"])
+    status = {
+        "run_at": datetime.now(timezone.utc).isoformat(),
+        "total": len(asins),
+        "priced": counts["priced"],
+        "blocked": counts["blocked"],
+        "no_price": counts["no_price"],
+        "out_of_stock": counts["out_of_stock"],
+        "priced_rate": round(counts["priced"] / max(len(asins), 1) * 100, 1),
+        "duration_secs": round(time.time() - t0),
+        "candidates": candidates,
+    }
+    os.makedirs(os.path.join(ROOT, "meta"), exist_ok=True)
+    with open(os.path.join(ROOT, "meta", "monitor-status.json"), "w") as f:
+        json.dump(status, f, indent=2, ensure_ascii=False)
+    if results_path:
+        with open(results_path, "w") as f:
+            json.dump({"run_at": status["run_at"], "results": full}, f)
+    print(f"monitor scan done: priced {counts['priced']}/{len(asins)} "
+          f"({status['priced_rate']}%), blocked {counts['blocked']}, "
+          f"candidates {len(candidates)}, {status['duration_secs']}s")
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--gate", action="store_true")
+    ap.add_argument("--results", default=None)
+    args = ap.parse_args()
+    if args.gate:
+        return run_gate()
+    return run_scan(args.results)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
