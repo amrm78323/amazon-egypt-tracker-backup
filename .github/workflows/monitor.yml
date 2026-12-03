@@ -45,8 +45,12 @@ jobs:
           MONITOR_PROXY_URL: ${{ secrets.MONITOR_PROXY_URL }}
         run: |
           mkdir -p ~/.ssh
-          printf '%s' "$MONITOR_SSH_KEY" > ~/.ssh/monitor_key
+          printf '%s\n' "$MONITOR_SSH_KEY" > ~/.ssh/monitor_key
           chmod 600 ~/.ssh/monitor_key
+          if ! ssh-keygen -y -f ~/.ssh/monitor_key > /dev/null 2>&1; then
+            echo "proxy unavailable — SSH key secret invalid"
+            exit 0
+          fi
           if ssh -i ~/.ssh/monitor_key -o StrictHostKeyChecking=accept-new \
                  -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
                  -f -N -L 18888:127.0.0.1:18888 ghproxy@81.208.190.81; then
