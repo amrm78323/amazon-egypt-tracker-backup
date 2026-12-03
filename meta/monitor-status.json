@@ -1802,12 +1802,12 @@
     }
   },
   "rescue": {
-    "at": "2026-12-03T19:12:54.394147+00:00",
-    "attempted": 25,
+    "at": "2026-12-03T21:43:14.689670+00:00",
+    "attempted": 42,
     "recovered": 0,
     "recovered_priced": 0,
     "still_blocked_reasons": {
-      "short_page": 25
+      "short_page": 23
     }
   }
 }
