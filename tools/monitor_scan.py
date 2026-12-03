@@ -301,6 +301,17 @@ def _summarize(baselines, results, run_at, duration):
 
 def _write_outputs(status, full, results_path):
     os.makedirs(os.path.join(ROOT, "meta"), exist_ok=True)
+    # carry the last rescue summary forward (manager msg 1706): the
+    # rescued count lives in the status next to light_rate, and a fresh
+    # scan must not wipe it before the next rescue cycle runs.
+    if "rescue" not in status:
+        old_path = os.path.join(ROOT, "meta", "monitor-status.json")
+        try:
+            old = json.load(open(old_path))
+            if old.get("rescue"):
+                status["rescue"] = old["rescue"]
+        except Exception:
+            pass
     with open(os.path.join(ROOT, "meta", "monitor-status.json"), "w") as f:
         json.dump(status, f, indent=2, ensure_ascii=False)
     if results_path:
@@ -338,15 +349,24 @@ def run_scan(results_path, shard=None, of=None, partial_out=None):
 
 def run_merge(partials_dir, results_path):
     baselines, results = {}, {}
+    light_by_shard = {}
     for path in sorted(glob.glob(os.path.join(partials_dir, "*.json"))):
         part = json.load(open(path))
         baselines.update(part["baselines"])
         results.update(part["results"])
+        # light rate per shard (manager msg 1706): one bad shard can
+        # hide inside the overall average.
+        shard = os.path.basename(path).replace("partial-", "").replace(".json", "")
+        n = len(part["results"])
+        l = sum(1 for r in part["results"].values() if r.get("light"))
+        light_by_shard[shard] = {"light": l, "total": n,
+                                 "rate": round(l / max(n, 1) * 100, 1)}
     if not results:
         print("merge: no partials found")
         return 1
     run_at = datetime.now(timezone.utc).isoformat()
     status, full = _summarize(baselines, results, run_at, None)
+    status["light_by_shard"] = light_by_shard
     _write_outputs(status, full, results_path)
     return 0
 
