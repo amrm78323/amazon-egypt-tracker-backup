@@ -209,7 +209,14 @@ def load_baselines():
         parts = [p.strip() for p in line.split("|")]
         if len(parts) < 4:
             continue
-        asin, price = parts[2], parse_price(parts[3])
+        asin = parts[2]
+        try:
+            # baselines are recorded facts: plain parse, NO sanity range
+            # (the 100-200k range in parse_price is for extracted prices;
+            # it silently dropped the 42 verified items priced under 100)
+            price = float(parts[3].replace(",", ""))
+        except ValueError:
+            price = None
         if re.fullmatch(r"[A-Z0-9]{10}", asin) and price:
             items[asin] = {"name": parts[1], "baseline": price}
     return items
