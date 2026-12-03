@@ -1,16 +1,16 @@
 {
-  "run_at": "2026-12-03T18:18:14.189050+00:00",
+  "run_at": "2026-12-03T18:23:46.143746+00:00",
   "total": 3065,
-  "priced": 2899,
-  "blocked": 63,
+  "priced": 2950,
+  "blocked": 10,
   "no_price": 37,
-  "out_of_stock": 66,
-  "priced_rate": 94.6,
+  "out_of_stock": 68,
+  "priced_rate": 96.2,
   "light_pages": 0,
   "light_rate": 0.0,
   "routes": {
-    "direct": 2980,
-    "proxy": 85
+    "direct": 3042,
+    "proxy": 23
   },
   "duration_secs": null,
   "candidates": [
@@ -64,6 +64,13 @@
       "drop_pct": 68.6
     },
     {
+      "asin": "B07X5KM5SZ",
+      "name": "بانتي داخلي برازيلي غير رسمي للنساء من ديفاكتو، (1 قطعة)",
+      "baseline": 609.0,
+      "price": 202.92,
+      "drop_pct": 66.7
+    },
+    {
       "asin": "B0DSCF94X5",
       "name": "New Balance (requested B0D3XW2FHC)",
       "baseline": 8899.0,
@@ -71,18 +78,18 @@
       "drop_pct": 66.3
     },
     {
+      "asin": "B0FBJJBLP5",
+      "name": "DeFacto Women's Straight Fit Jeans E3191AX (requested B07X5JK4WC)",
+      "baseline": 1829.0,
+      "price": 646.5,
+      "drop_pct": 64.7
+    },
+    {
       "asin": "B0FXHH8W62",
       "name": "حذاء رياضي فيرتو - فلاوليس للنساء من سكيتشرز",
       "baseline": 5908.18,
       "price": 2257.14,
       "drop_pct": 61.8
-    },
-    {
-      "asin": "B0FBJJBLP5",
-      "name": "DeFacto Women's Straight Fit Jeans E3191AX (requested B07X5JK4WC)",
-      "baseline": 1829.0,
-      "price": 718.33,
-      "drop_pct": 60.7
     },
     {
       "asin": "B0FJTMG44N",
@@ -211,6 +218,13 @@
       "drop_pct": 56.4
     },
     {
+      "asin": "B07XFDPBCN",
+      "name": "سويت شيرت محبوك غير رسمي بقصة مريحة وياقة دائرية للرجال من ديفاكتو، طراز T5139AZ (قطعة واحدة) (DeFacto T5139AZ, Light Brown, M)",
+      "baseline": 1398.0,
+      "price": 611.31,
+      "drop_pct": 56.3
+    },
+    {
       "asin": "B0HLXNPCR2",
       "name": "بنطلون للرجال من ال سي وايكيكي",
       "baseline": 1348.5,
@@ -239,6 +253,13 @@
       "drop_pct": 53.0
     },
     {
+      "asin": "B0DT1MNMPQ",
+      "name": "Reebok Road Strider women's shoe black 37 EU (requested B0D69MP1VR)",
+      "baseline": 2765.0,
+      "price": 1315.38,
+      "drop_pct": 52.4
+    },
+    {
       "asin": "B0DK62SL4J",
       "name": "حذاء استراستار للرجال من اديداس (requested B0F2FRVPRD)",
       "baseline": 7226.96,
@@ -265,6 +286,13 @@
       "baseline": 2240.0,
       "price": 1102.0,
       "drop_pct": 50.8
+    },
+    {
+      "asin": "B0C3R42QW1",
+      "name": "قميص كلاسيك بجيب وقصة عادية للرجال من ليفايس",
+      "baseline": 3155.85,
+      "price": 1576.38,
+      "drop_pct": 50.0
     },
     {
       "asin": "B0HJSPTPW1",
@@ -477,13 +505,6 @@
       "drop_pct": 47.2
     },
     {
-      "asin": "B0DT1MNMPQ",
-      "name": "Reebok Road Strider women's shoe black 37 EU (requested B0D69MP1VR)",
-      "baseline": 2765.0,
-      "price": 1461.53,
-      "drop_pct": 47.1
-    },
-    {
       "asin": "B0FXV1NKK4",
       "name": "سويت شيرت كاجوال E8339AX للرجال، بقصة عادية وياقة دائرية، من نسيج محبوك، من ديفاكتو (عبوة من قطعة واحدة)",
       "baseline": 1564.0,
@@ -496,6 +517,13 @@
       "baseline": 1974.0,
       "price": 1049.0,
       "drop_pct": 46.9
+    },
+    {
+      "asin": "B07X8PHRMC",
+      "name": "بلوفر تريكو كور طراز E7889AX بقصة مريحة ورقبة دائرية ضيقة وأكمام طويلة للنساء من ديفاكتو (Khaki)",
+      "baseline": 1114.17,
+      "price": 593.0,
+      "drop_pct": 46.8
     },
     {
       "asin": "B0G5YTSS67",
@@ -561,6 +589,13 @@
       "drop_pct": 44.8
     },
     {
+      "asin": "B001LDJ574",
+      "name": "حذاء رياضي للرجال 480 V1 من نيو بالانس",
+      "baseline": 5988.68,
+      "price": 3313.39,
+      "drop_pct": 44.7
+    },
+    {
       "asin": "B09GPRRVXZ",
       "name": "حذاء رياضي جو رن اليفيت هوت ستريك للنساء من سكيتشرز",
       "baseline": 6299.0,
@@ -608,13 +643,6 @@
       "baseline": 7589.25,
       "price": 4415.0,
       "drop_pct": 41.8
-    },
-    {
-      "asin": "B07XFDPBCN",
-      "name": "سويت شيرت محبوك غير رسمي بقصة مريحة وياقة دائرية للرجال من ديفاكتو، طراز T5139AZ (قطعة واحدة) (DeFacto T5139AZ, Light Brown, M)",
-      "baseline": 1398.0,
-      "price": 816.0,
-      "drop_pct": 41.6
     },
     {
       "asin": "B0DT4SPGVH",
@@ -860,6 +888,13 @@
       "baseline": 2859.0,
       "price": 1845.0,
       "drop_pct": 35.5
+    },
+    {
+      "asin": "B0DFXV8R1F",
+      "name": "DeFacto Men B1872AX Classic",
+      "baseline": 791.0,
+      "price": 510.6,
+      "drop_pct": 35.4
     },
     {
       "asin": "B0H8B94P3Z",
