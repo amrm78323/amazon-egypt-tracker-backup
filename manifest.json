@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T12:51:05.139710+00:00",
+  "generated_at": "2026-12-03T12:51:28.002274+00:00",
   "files": [
     {
       "name": "newlist-verified.txt",
@@ -35,6 +35,31 @@
       "name": "gas-cookers-price-watch-state.json",
       "size": 31001,
       "sha256": "454f90d5ea8196569ed77d3285d7d7c243794afe474c03caecff9c01a0fc271a"
+    },
+    {
+      "name": "gas-cookers-price-watch-list.json",
+      "size": 41835,
+      "sha256": "d3e698587dd039cb474472f48628bedd086e75acba261f35d59874d1dc00b802"
+    },
+    {
+      "name": "gas-cookers-batch1-verified.txt",
+      "size": 16803,
+      "sha256": "c1cb1652d91ca40a094187a3e27b0604a98b3e04e2d807a77fa0e96c7da5ee46"
+    },
+    {
+      "name": "gas-cookers-batch2-verified.txt",
+      "size": 15633,
+      "sha256": "a4e4c0014272d0569013dc127ead50c0dd3fecc46bf700bd897c2220005c6ddd"
+    },
+    {
+      "name": "gas-cookers-batch3-verified.txt",
+      "size": 8757,
+      "sha256": "8666542d950e73b8128bde5b8de96e6d3c13e2f3206b055aea75345a20e3616d"
+    },
+    {
+      "name": "gas-cookers-batch4-verified.txt",
+      "size": 7285,
+      "sha256": "cc1c5dc118d766ead611604e0105d58cb9b42f6230bfd442bd2334ceb9939064"
     },
     {
       "name": "gas-cookers-orig71-data.txt",
