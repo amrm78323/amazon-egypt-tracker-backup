@@ -1,16 +1,16 @@
 {
-  "run_at": "2026-12-03T21:20:04.746494+00:00",
+  "run_at": "2026-12-03T21:46:10.210263+00:00",
   "total": 3310,
-  "priced": 3172,
-  "blocked": 23,
-  "no_price": 37,
-  "out_of_stock": 78,
-  "priced_rate": 95.8,
+  "priced": 3093,
+  "blocked": 106,
+  "no_price": 36,
+  "out_of_stock": 75,
+  "priced_rate": 93.4,
   "light_pages": 0,
   "light_rate": 0.0,
   "routes": {
-    "direct": 2393,
-    "proxy": 917
+    "direct": 1663,
+    "proxy": 1647
   },
   "duration_secs": null,
   "candidates": [
@@ -106,13 +106,6 @@
       "drop_pct": 69.3
     },
     {
-      "asin": "B07X34VJ2F",
-      "name": "جينز ديفاكتو بقصة فضفاضة للنساء D7963AX",
-      "baseline": 1839.0,
-      "price": 567.77,
-      "drop_pct": 69.1
-    },
-    {
       "asin": "B0D3XYGC9Q",
       "name": "حذاء رياضي 327 للبالغين من الجنسين من نيو بالانس",
       "baseline": 6095.59,
@@ -194,6 +187,13 @@
       "name": "حذاء رياضي للنساء R78 دريم من بوما، ديسرابت ميتاليك",
       "baseline": 7342.63,
       "price": 2568.89,
+      "drop_pct": 65.0
+    },
+    {
+      "asin": "B07XF4PBPD",
+      "name": "ديفاكتو قميص باكمام قصيرة، لون رصاصي، مقاس XL",
+      "baseline": 1299.0,
+      "price": 454.65,
       "drop_pct": 65.0
     },
     {
@@ -743,13 +743,6 @@
       "drop_pct": 47.3
     },
     {
-      "asin": "B07X8X5XW8",
-      "name": "ديفاكتو بلوفر تريكو بقصة مريحة ورقبة دائرية ضيقة للرجال E8390AX بلون بيج فاتح ميلانج مقاس XL",
-      "baseline": 1962.0,
-      "price": 1035.0,
-      "drop_pct": 47.2
-    },
-    {
       "asin": "B0FS19MVFQ",
       "name": "سترة تريكو بياقة مستديرة وقصة مريحة للرجال، طراز E8390AX من ديفاكتو، قطعة واحدة (DeFacto Relax Tricot Pullover E8390AX, Light Brown, 3XL)",
       "baseline": 1962.0,
@@ -846,13 +839,6 @@
       "baseline": 4419.93,
       "price": 2453.0,
       "drop_pct": 44.5
-    },
-    {
-      "asin": "B09GPRRVXZ",
-      "name": "حذاء رياضي جو رن اليفيت هوت ستريك للنساء من سكيتشرز",
-      "baseline": 6299.0,
-      "price": 3500.0,
-      "drop_pct": 44.4
     },
     {
       "asin": "B0B15CF4H1",
@@ -1149,13 +1135,6 @@
       "drop_pct": 39.4
     },
     {
-      "asin": "B08P2DRYVP",
-      "name": "New Balance CM996be black",
-      "baseline": 6338.3,
-      "price": 3845.0,
-      "drop_pct": 39.3
-    },
-    {
       "asin": "B0BK9CT8RC",
       "name": "حذاء بوما انزارون لايت برقبة منخفضة للجنسين",
       "baseline": 3964.55,
@@ -1175,13 +1154,6 @@
       "baseline": 5283.24,
       "price": 3265.0,
       "drop_pct": 38.2
-    },
-    {
-      "asin": "B07X9SGTVP",
-      "name": "ديفاكتو بنطلون جينز فضفاض من مجموعة خاصة للرجال، ازرق فاتح، مقاس 28",
-      "baseline": 997.0,
-      "price": 618.14,
-      "drop_pct": 38.0
     },
     {
       "asin": "B0GD2MM5XQ",
@@ -1364,13 +1336,6 @@
       "baseline": 6499.0,
       "price": 4375.0,
       "drop_pct": 32.7
-    },
-    {
-      "asin": "B07XB1JMGP",
-      "name": "قميص رياضي طراز C3923AX بقصة ضيقة ورقبة دائري محبوكة بدون أكمام للنساء من ديفاكتو",
-      "baseline": 249.0,
-      "price": 168.89,
-      "drop_pct": 32.2
     },
     {
       "asin": "B0H6TKYQZ1",
