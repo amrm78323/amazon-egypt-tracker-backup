@@ -579,5 +579,11 @@
       "price": 1048.95,
       "drop_pct": 30.0
     }
-  ]
+  ],
+  "rescue": {
+    "at": "2026-12-03T14:08:31.007747+00:00",
+    "attempted": 800,
+    "recovered": 0,
+    "recovered_priced": 0
+  }
 }
