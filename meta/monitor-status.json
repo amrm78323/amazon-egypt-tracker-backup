@@ -1,19 +1,33 @@
 {
-  "run_at": "2026-12-03T18:23:46.143746+00:00",
+  "run_at": "2026-12-03T18:48:08.652721+00:00",
   "total": 3065,
-  "priced": 2950,
-  "blocked": 10,
+  "priced": 2934,
+  "blocked": 25,
   "no_price": 37,
-  "out_of_stock": 68,
-  "priced_rate": 96.2,
+  "out_of_stock": 69,
+  "priced_rate": 95.7,
   "light_pages": 0,
   "light_rate": 0.0,
   "routes": {
-    "direct": 3042,
-    "proxy": 23
+    "direct": 3023,
+    "proxy": 42
   },
   "duration_secs": null,
   "candidates": [
+    {
+      "asin": "B07XHJ6D37",
+      "name": "تونيك محبوك بأكمام طويلة ومقاس عادي للنساء من ديفاكتو (عبوة من قطعة واحدة)",
+      "baseline": 1569.0,
+      "price": 309.85,
+      "drop_pct": 80.3
+    },
+    {
+      "asin": "B0FFS5NFC4",
+      "name": "ديفاكتو بلوزة طويلة منسوجة باكمام طويلة وقصة عادية ورقبة صغيرة للنساء من سي ان اس (عبوة من قطعة واحدة)",
+      "baseline": 1599.0,
+      "price": 367.18,
+      "drop_pct": 77.0
+    },
     {
       "asin": "B09Y4PJ2P4",
       "name": "حذاء رياضي كلاب سي 85 للنساء من ريبوك ، خامة جيدة التهوية.",
@@ -57,11 +71,32 @@
       "drop_pct": 70.0
     },
     {
+      "asin": "B0D3XYGC9Q",
+      "name": "حذاء رياضي 327 للبالغين من الجنسين من نيو بالانس",
+      "baseline": 6095.59,
+      "price": 1913.45,
+      "drop_pct": 68.6
+    },
+    {
       "asin": "B0DZRVJD2T",
       "name": "فستان محبوك بأكمام طويلة وقصة فضفاضة ورقبة بولو للنساء من ديفاكتو (عبوة من قطعة واحدة)",
       "baseline": 1849.0,
       "price": 581.1,
       "drop_pct": 68.6
+    },
+    {
+      "asin": "B0DFHY7PGB",
+      "name": "حذاء كرة السلة والجمباز للرجال من بوما",
+      "baseline": 7354.59,
+      "price": 2339.95,
+      "drop_pct": 68.2
+    },
+    {
+      "asin": "B0DZT17C35",
+      "name": "فستان قصير بأكمام قصيرة وقصة واسعة وفتحة رقبة V للنساء من ديفاكتو، (عبوة من 1 قطعة)",
+      "baseline": 950.0,
+      "price": 311.73,
+      "drop_pct": 67.2
     },
     {
       "asin": "B07X5KM5SZ",
@@ -78,6 +113,20 @@
       "drop_pct": 66.3
     },
     {
+      "asin": "B0D3YZR7Q1",
+      "name": "حذاء رياضي ترانسبورت للرجال من بوما",
+      "baseline": 3964.55,
+      "price": 1379.04,
+      "drop_pct": 65.2
+    },
+    {
+      "asin": "B07XF4PBPD",
+      "name": "ديفاكتو قميص باكمام قصيرة، لون رصاصي، مقاس XL",
+      "baseline": 1299.0,
+      "price": 454.65,
+      "drop_pct": 65.0
+    },
+    {
       "asin": "B0FBJJBLP5",
       "name": "DeFacto Women's Straight Fit Jeans E3191AX (requested B07X5JK4WC)",
       "baseline": 1829.0,
@@ -85,11 +134,25 @@
       "drop_pct": 64.7
     },
     {
+      "asin": "B0D5D84VB5",
+      "name": "حذاء رياضي فليكس ترينر للبالغين من الجنسين من ريبوك",
+      "baseline": 5199.0,
+      "price": 1987.14,
+      "drop_pct": 61.8
+    },
+    {
       "asin": "B0FXHH8W62",
       "name": "حذاء رياضي فيرتو - فلاوليس للنساء من سكيتشرز",
       "baseline": 5908.18,
       "price": 2257.14,
       "drop_pct": 61.8
+    },
+    {
+      "asin": "B07X2RGLDT",
+      "name": "ديفاكتو سويت شيرت منسوج بقصة واسعة للنساء، لون رمادي فاتح، مقاس L",
+      "baseline": 1016.0,
+      "price": 399.83,
+      "drop_pct": 60.6
     },
     {
       "asin": "B0FJTMG44N",
@@ -211,6 +274,13 @@
       "drop_pct": 57.0
     },
     {
+      "asin": "B0C547CQVW",
+      "name": "adidas VL Court 3.0 K Shoes Kids - White, 23 EU [requested ASIN B0CKS2TCRY]",
+      "baseline": 3401.69,
+      "price": 1484.19,
+      "drop_pct": 56.4
+    },
+    {
       "asin": "B0FX4Z4SZY",
       "name": "adidas Advantage Base 2.0 women's shoes (requested B0F2F9DYFK)",
       "baseline": 4923.9,
@@ -239,18 +309,25 @@
       "drop_pct": 55.0
     },
     {
+      "asin": "B0CQHBZBMM",
+      "name": "حذاء رياضي 327 للجنسين من نيو بلانس",
+      "baseline": 5058.36,
+      "price": 2359.13,
+      "drop_pct": 53.4
+    },
+    {
+      "asin": "B0DCH4SZ1H",
+      "name": "حذاء بريك ستارت ايل سي اف سي للأطفال من اديداس، للجنسين",
+      "baseline": 3401.69,
+      "price": 1589.05,
+      "drop_pct": 53.3
+    },
+    {
       "asin": "B0CN165MLD",
       "name": "حذاء اكتيف لايت للبالغين من الجنسين ريبوك",
       "baseline": 4997.85,
       "price": 2339.0,
       "drop_pct": 53.2
-    },
-    {
-      "asin": "B0C547CQVW",
-      "name": "adidas VL Court 3.0 K Shoes Kids - White, 23 EU [requested ASIN B0CKS2TCRY]",
-      "baseline": 3401.69,
-      "price": 1599.42,
-      "drop_pct": 53.0
     },
     {
       "asin": "B0DT1MNMPQ",
@@ -281,11 +358,25 @@
       "drop_pct": 51.1
     },
     {
+      "asin": "B0DVT83X65",
+      "name": "تيشيرت نصف كم عصري بجيب ومزين برسومات للرجال من لي فايس",
+      "baseline": 2233.21,
+      "price": 1094.75,
+      "drop_pct": 51.0
+    },
+    {
       "asin": "B07XBD5RNF",
       "name": "سويت شيرت رجالي محبوك C7045AX من ديفاكتو (كحلي)",
       "baseline": 2240.0,
       "price": 1102.0,
       "drop_pct": 50.8
+    },
+    {
+      "asin": "B001LDJ574",
+      "name": "حذاء رياضي للرجال 480 V1 من نيو بالانس",
+      "baseline": 5988.68,
+      "price": 2982.05,
+      "drop_pct": 50.2
     },
     {
       "asin": "B0C3R42QW1",
@@ -327,6 +418,13 @@
       "name": "بنطلون للرجال من ال سي وايكيكي",
       "baseline": 1348.5,
       "price": 674.25,
+      "drop_pct": 50.0
+    },
+    {
+      "asin": "B0HQ19FSK7",
+      "name": "LC واكيكي تي شيرت جيرسي برقبة دائرية ضيقة للرجال",
+      "baseline": 598.5,
+      "price": 299.25,
       "drop_pct": 50.0
     },
     {
@@ -442,10 +540,24 @@
       "drop_pct": 49.9
     },
     {
+      "asin": "B0DF81D7TT",
+      "name": "حذاء رياضي سيند بروجريسيف للرجال من بوما",
+      "baseline": 3964.55,
+      "price": 2008.52,
+      "drop_pct": 49.3
+    },
+    {
       "asin": "B0FWZ8NTKJ",
       "name": "بنطلون جينز جينج للنساء من مجموعة ديفاكتو الخاصة B7498AX (عبوة من قطعة واحدة)",
       "baseline": 1107.94,
       "price": 565.0,
+      "drop_pct": 49.0
+    },
+    {
+      "asin": "B0D3Z14NQP",
+      "name": "حذاء بوت ريكي برقبة قصيرة للأطفال من الجنسين من بوما",
+      "baseline": 4460.0,
+      "price": 2274.6,
       "drop_pct": 49.0
     },
     {
@@ -477,6 +589,20 @@
       "drop_pct": 48.1
     },
     {
+      "asin": "B09YYGSWCM",
+      "name": "حذاء تنس رياضي للرجال من بوما",
+      "baseline": 4460.0,
+      "price": 2319.2,
+      "drop_pct": 48.0
+    },
+    {
+      "asin": "B0DHTWR6Z6",
+      "name": "سويت شيرت طراز A5626AX منسوج بغطاء للرأس وأكمام طويلة وقصة عادية للنساء من ديفاكتو",
+      "baseline": 792.0,
+      "price": 411.84,
+      "drop_pct": 48.0
+    },
+    {
       "asin": "B0F2DF2YTC",
       "name": "حذاء كورت بلوك للنساء من اديداس",
       "baseline": 4118.03,
@@ -491,6 +617,13 @@
       "drop_pct": 47.4
     },
     {
+      "asin": "B0BH145N8P",
+      "name": "حذاء للرجال من نيو بالانس، 327، حديث",
+      "baseline": 6991.0,
+      "price": 3684.19,
+      "drop_pct": 47.3
+    },
+    {
       "asin": "B0FS19MVFQ",
       "name": "سترة تريكو بياقة مستديرة وقصة مريحة للرجال، طراز E8390AX من ديفاكتو، قطعة واحدة (DeFacto Relax Tricot Pullover E8390AX, Light Brown, 3XL)",
       "baseline": 1962.0,
@@ -503,6 +636,13 @@
       "baseline": 1962.0,
       "price": 1035.0,
       "drop_pct": 47.2
+    },
+    {
+      "asin": "B0GF2D1P5V",
+      "name": "سويت شيرت محبوك غير رسمي بقصة مريحة وياقة دائرية للرجال من ديفاكتو، طراز T5139AZ (قطعة واحدة)",
+      "baseline": 1398.0,
+      "price": 740.94,
+      "drop_pct": 47.0
     },
     {
       "asin": "B0FXV1NKK4",
@@ -533,11 +673,11 @@
       "drop_pct": 46.8
     },
     {
-      "asin": "B0FFS5NFC4",
-      "name": "ديفاكتو بلوزة طويلة منسوجة باكمام طويلة وقصة عادية ورقبة صغيرة للنساء من سي ان اس (عبوة من قطعة واحدة)",
-      "baseline": 1599.0,
-      "price": 855.0,
-      "drop_pct": 46.5
+      "asin": "B0GPWSN1RH",
+      "name": "adidas Men's Terrex Tracefinder 2 Trail Running Shoes (requested B0D9JZQYS3)",
+      "baseline": 5371.61,
+      "price": 2856.11,
+      "drop_pct": 46.8
     },
     {
       "asin": "B0FXMCQZ71",
@@ -575,13 +715,6 @@
       "drop_pct": 45.0
     },
     {
-      "asin": "B0CV5QT587",
-      "name": "adidas Urban Court women's shoe (requested B0CDQ7TS6N)",
-      "baseline": 4058.33,
-      "price": 2231.77,
-      "drop_pct": 45.0
-    },
-    {
       "asin": "B0F4G8DM5M",
       "name": "حذاء كلاسيكي Z0132AZ للرجال من ديفاكتو (DeFacto Regular Apache Camel Sleeve — Brown, S)",
       "baseline": 373.46,
@@ -589,18 +722,25 @@
       "drop_pct": 44.8
     },
     {
-      "asin": "B001LDJ574",
-      "name": "حذاء رياضي للرجال 480 V1 من نيو بالانس",
-      "baseline": 5988.68,
-      "price": 3313.39,
-      "drop_pct": 44.7
-    },
-    {
       "asin": "B09GPRRVXZ",
       "name": "حذاء رياضي جو رن اليفيت هوت ستريك للنساء من سكيتشرز",
       "baseline": 6299.0,
       "price": 3500.0,
       "drop_pct": 44.4
+    },
+    {
+      "asin": "B0B15CF4H1",
+      "name": "عربة أطفال ريتزي خفيفة الوزن من مون (Dark Blue)",
+      "baseline": 9880.0,
+      "price": 5511.61,
+      "drop_pct": 44.2
+    },
+    {
+      "asin": "B0CZF2CH69",
+      "name": "حذاء رياضي باوندر - سكوت رجالي من سكيتشرز",
+      "baseline": 4534.21,
+      "price": 2543.78,
+      "drop_pct": 43.9
     },
     {
       "asin": "B0FY82YF28",
@@ -624,6 +764,13 @@
       "drop_pct": 42.9
     },
     {
+      "asin": "B0CV5QT587",
+      "name": "adidas Urban Court women's shoe (requested B0CDQ7TS6N)",
+      "baseline": 4058.33,
+      "price": 2334.3,
+      "drop_pct": 42.5
+    },
+    {
       "asin": "B07XMHSCWQ",
       "name": "بنطلون جينز جينج للنساء من مجموعة ديفاكتو الخاصة B7498AX (عبوة من قطعة واحدة) (DeFacto Special Collection Trousers B7498AX, Medium Blue, 36)",
       "baseline": 1107.94,
@@ -638,11 +785,25 @@
       "drop_pct": 42.2
     },
     {
+      "asin": "B0GN2X83PD",
+      "name": "adidas Cloudfoam Flex Lounge Rapid men sneakers core black 41 1/3 EU (requested B0F2B55F48)",
+      "baseline": 3455.15,
+      "price": 2000.97,
+      "drop_pct": 42.1
+    },
+    {
       "asin": "B0G5KF4JHT",
       "name": "PUMA Courtflex V3 V Inf Kids Low Top Tennis Shoe (requested B0CKJTW2T5)",
       "baseline": 7589.25,
       "price": 4415.0,
       "drop_pct": 41.8
+    },
+    {
+      "asin": "B07WZNL94W",
+      "name": "تيشيرت محبوك باكمام قصيرة وياقة دائرية بقصة مريحة للرجال من ديفاكتو، طراز T5161AZ (DeFacto T5161AZ, Anthracite, XL)",
+      "baseline": 969.0,
+      "price": 571.71,
+      "drop_pct": 41.0
     },
     {
       "asin": "B0DT4SPGVH",
@@ -743,13 +904,6 @@
       "drop_pct": 40.0
     },
     {
-      "asin": "B0DFHY7PGB",
-      "name": "حذاء كرة السلة والجمباز للرجال من بوما",
-      "baseline": 7354.59,
-      "price": 4415.0,
-      "drop_pct": 40.0
-    },
-    {
       "asin": "B0HJVYPTB1",
       "name": "تي شيرت جيرسي مطبوع للرجال من مارسيليا من ال سي وايكيكي (LC WAIKIKI)",
       "baseline": 598.5,
@@ -841,13 +995,6 @@
       "drop_pct": 39.2
     },
     {
-      "asin": "B0HQ19FSK7",
-      "name": "LC واكيكي تي شيرت جيرسي برقبة دائرية ضيقة للرجال",
-      "baseline": 598.5,
-      "price": 366.45,
-      "drop_pct": 38.8
-    },
-    {
       "asin": "B0HQ19FLR9",
       "name": "LC واكيكي تي شيرت جيرسي برقبة دائرية ضيقة للرجال",
       "baseline": 598.5,
@@ -862,11 +1009,11 @@
       "drop_pct": 38.2
     },
     {
-      "asin": "B0CZF2CH69",
-      "name": "حذاء رياضي باوندر - سكوت رجالي من سكيتشرز",
-      "baseline": 4534.21,
-      "price": 2826.42,
-      "drop_pct": 37.7
+      "asin": "B07X9SGTVP",
+      "name": "ديفاكتو بنطلون جينز فضفاض من مجموعة خاصة للرجال، ازرق فاتح، مقاس 28",
+      "baseline": 997.0,
+      "price": 618.14,
+      "drop_pct": 38.0
     },
     {
       "asin": "B0GD2MM5XQ",
@@ -876,11 +1023,25 @@
       "drop_pct": 37.1
     },
     {
-      "asin": "B0GN2X83PD",
-      "name": "adidas Cloudfoam Flex Lounge Rapid men sneakers core black 41 1/3 EU (requested B0F2B55F48)",
-      "baseline": 3455.15,
-      "price": 2223.3,
-      "drop_pct": 35.7
+      "asin": "B0BNNFQWDP",
+      "name": "PUMA Smash 3.0 Leather unisex sneaker Black/Gold 39 EU",
+      "baseline": 3895.0,
+      "price": 2453.85,
+      "drop_pct": 37.0
+    },
+    {
+      "asin": "B0DHZFNMZR",
+      "name": "حذاء بريك نت 3.0 للأطفال من الجنسين من اديداس",
+      "baseline": 2849.0,
+      "price": 1797.95,
+      "drop_pct": 36.9
+    },
+    {
+      "asin": "B0F44DHSDV",
+      "name": "حذاء رياضي ار بي دي جيم للجنسين من بوما",
+      "baseline": 5982.61,
+      "price": 3787.57,
+      "drop_pct": 36.7
     },
     {
       "asin": "B0C77ZV5XX",
@@ -909,6 +1070,20 @@
       "baseline": 6999.0,
       "price": 4565.0,
       "drop_pct": 34.8
+    },
+    {
+      "asin": "B0DQ92VLMW",
+      "name": "حذاء بيور فليكس للنساء من سكيتشرز (Olive)",
+      "baseline": 5810.84,
+      "price": 3800.74,
+      "drop_pct": 34.6
+    },
+    {
+      "asin": "B0F3HQJKBN",
+      "name": "حذاء جري نسائي جالاكسي 7 بتصميم عريض OPL42 من اديداس",
+      "baseline": 3759.85,
+      "price": 2472.69,
+      "drop_pct": 34.2
     },
     {
       "asin": "B0C7MLTCMT",
@@ -943,6 +1118,13 @@
       "name": "حذاء ريسبونس رانر 2 للجنسين من اديداس",
       "baseline": 3938.95,
       "price": 2635.0,
+      "drop_pct": 33.1
+    },
+    {
+      "asin": "B0C3JYLSC3",
+      "name": "adidas Court Platform suede women's Legend Ink/white 37 1/3 EU",
+      "baseline": 4710.41,
+      "price": 3150.58,
       "drop_pct": 33.1
     },
     {
@@ -986,6 +1168,27 @@
       "baseline": 5249.0,
       "price": 3579.0,
       "drop_pct": 31.8
+    },
+    {
+      "asin": "B0DX73QVR3",
+      "name": "حذاء سكيتشرز بوبس فليكس للنساء (ليلي)",
+      "baseline": 4139.0,
+      "price": 2828.28,
+      "drop_pct": 31.7
+    },
+    {
+      "asin": "B07XB1FFW1",
+      "name": "فستان محبوك بأكمام طويلة ورقبة C وقصة عادية للنساء من ديفاكتو، محبوك (قطعة واحدة)",
+      "baseline": 964.0,
+      "price": 660.65,
+      "drop_pct": 31.5
+    },
+    {
+      "asin": "B0H6S67LWD",
+      "name": "حذاء اوربان كورت للرجال من اديداس",
+      "baseline": 2989.0,
+      "price": 2052.47,
+      "drop_pct": 31.3
     },
     {
       "asin": "B0DHGH1Y5R",
@@ -1042,13 +1245,6 @@
       "baseline": 3499.5,
       "price": 2425.0,
       "drop_pct": 30.7
-    },
-    {
-      "asin": "B0GF2D1P5V",
-      "name": "سويت شيرت محبوك غير رسمي بقصة مريحة وياقة دائرية للرجال من ديفاكتو، طراز T5139AZ (قطعة واحدة)",
-      "baseline": 1398.0,
-      "price": 977.0,
-      "drop_pct": 30.1
     },
     {
       "asin": "B0HQ1DDYFR",
