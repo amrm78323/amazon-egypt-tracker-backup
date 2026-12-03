@@ -18,10 +18,12 @@ BACKUP_PASSPHRASE environment variable (an Actions secret locally; the
 passphrase file when run by hand with BACKUP_PASSPHRASE unset).
 """
 import argparse
+import glob
 import json
 import os
 import re
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -149,18 +151,50 @@ def classify(html, status_code, final_url, asin):
     return {"status": "no_price", "price": None}
 
 
+PROXY_URL = os.environ.get("MONITOR_PROXY_URL") or None
+_tls = threading.local()
+
+
+def _session():
+    """One warm curl_cffi session per worker thread (session reuse —
+    cold one-shot sessions draw far more blocks)."""
+    s = getattr(_tls, "session", None)
+    if s is None:
+        s = creq.Session()
+        _tls.session = s
+    return s
+
+
+def _fetch(url, use_proxy):
+    kwargs = {"impersonate": "chrome", "timeout": TIMEOUT}
+    if use_proxy and PROXY_URL:
+        kwargs["proxies"] = {"http": PROXY_URL, "https": PROXY_URL}
+    r = _session().get(url, **kwargs)
+    return r.text, r.status_code, str(r.url)
+
+
 def fetch_one(asin):
+    """Direct first; if blocked and our private proxy is configured
+    (MONITOR_PROXY_URL — the spare-egress proxy on sourcing-vps, reached
+    through an SSH tunnel), retry through it. Route is recorded."""
     url = f"https://www.amazon.eg/dp/{asin}"
     last = {"status": "blocked", "price": None}
-    for _ in range(2):
-        try:
-            r = creq.get(url, impersonate="chrome", timeout=TIMEOUT)
-            last = classify(r.text, r.status_code, str(r.url), asin)
-        except Exception:
-            last = {"status": "blocked", "price": None}
-        if last["status"] != "blocked":
+    for use_proxy in (False, True):
+        if use_proxy and not PROXY_URL:
             break
-        time.sleep(1.5)
+        for _ in range(2):
+            try:
+                html, code, final = _fetch(url, use_proxy)
+                last = classify(html, code, final, asin)
+            except Exception:
+                last = {"status": "blocked", "price": None}
+            if last["status"] != "blocked":
+                break
+            time.sleep(1.5)
+        if last["status"] != "blocked":
+            last["route"] = "proxy" if use_proxy else "direct"
+            return asin, last
+    last["route"] = "proxy" if PROXY_URL else "direct"
     return asin, last
 
 
@@ -207,23 +241,17 @@ def run_gate():
     return 0
 
 
-def run_scan(results_path):
-    baselines = load_baselines()
-    asins = list(baselines.keys())
-    print(f"monitor scan: {len(asins)} items")
-    t0 = time.time()
-    results = {}
-    with ThreadPoolExecutor(max_workers=WORKERS) as ex:
-        for asin, res in ex.map(fetch_one, asins):
-            results[asin] = res
+def _summarize(baselines, results, run_at, duration):
     counts = {"priced": 0, "blocked": 0, "no_price": 0, "out_of_stock": 0}
+    routes = {"direct": 0, "proxy": 0}
     candidates = []
     full = {}
     for asin, res in results.items():
         counts[res["status"]] = counts.get(res["status"], 0) + 1
+        routes[res.get("route", "direct")] = routes.get(res.get("route", "direct"), 0) + 1
         base = baselines[asin]["baseline"]
         entry = {"status": res["status"], "price": res["price"],
-                 "baseline": base}
+                 "baseline": base, "route": res.get("route", "direct")}
         if res["status"] == "priced" and res["price"] <= base * (1 - DROP_THRESHOLD):
             drop = (base - res["price"]) / base
             entry["drop_pct"] = round(drop * 100, 1)
@@ -233,25 +261,69 @@ def run_scan(results_path):
         full[asin] = entry
     candidates.sort(key=lambda c: -c["drop_pct"])
     status = {
-        "run_at": datetime.now(timezone.utc).isoformat(),
-        "total": len(asins),
+        "run_at": run_at,
+        "total": len(baselines),
         "priced": counts["priced"],
         "blocked": counts["blocked"],
         "no_price": counts["no_price"],
         "out_of_stock": counts["out_of_stock"],
-        "priced_rate": round(counts["priced"] / max(len(asins), 1) * 100, 1),
-        "duration_secs": round(time.time() - t0),
+        "priced_rate": round(counts["priced"] / max(len(baselines), 1) * 100, 1),
+        "routes": routes,
+        "duration_secs": duration,
         "candidates": candidates,
     }
+    return status, full
+
+
+def _write_outputs(status, full, results_path):
     os.makedirs(os.path.join(ROOT, "meta"), exist_ok=True)
     with open(os.path.join(ROOT, "meta", "monitor-status.json"), "w") as f:
         json.dump(status, f, indent=2, ensure_ascii=False)
     if results_path:
         with open(results_path, "w") as f:
             json.dump({"run_at": status["run_at"], "results": full}, f)
-    print(f"monitor scan done: priced {counts['priced']}/{len(asins)} "
-          f"({status['priced_rate']}%), blocked {counts['blocked']}, "
-          f"candidates {len(candidates)}, {status['duration_secs']}s")
+    print(f"monitor scan done: priced {status['priced']}/{status['total']} "
+          f"({status['priced_rate']}%), blocked {status['blocked']}, "
+          f"candidates {len(status['candidates'])}, routes {status['routes']}")
+
+
+def run_scan(results_path, shard=None, of=None, partial_out=None):
+    baselines = load_baselines()
+    asins = sorted(baselines.keys())
+    if shard is not None and of:
+        asins = [a for i, a in enumerate(asins) if i % of == shard]
+        baselines = {a: baselines[a] for a in asins}
+    print(f"monitor scan: {len(asins)} items"
+          + (f" (shard {shard}/{of})" if shard is not None else ""))
+    t0 = time.time()
+    results = {}
+    with ThreadPoolExecutor(max_workers=WORKERS) as ex:
+        for asin, res in ex.map(fetch_one, asins):
+            results[asin] = res
+    if partial_out:
+        with open(partial_out, "w") as f:
+            json.dump({"baselines": baselines, "results": results}, f)
+        print(f"shard done: {len(results)} results -> {partial_out}")
+        return 0
+    run_at = datetime.now(timezone.utc).isoformat()
+    status, full = _summarize(baselines, results, run_at,
+                              round(time.time() - t0))
+    _write_outputs(status, full, results_path)
+    return 0
+
+
+def run_merge(partials_dir, results_path):
+    baselines, results = {}, {}
+    for path in sorted(glob.glob(os.path.join(partials_dir, "*.json"))):
+        part = json.load(open(path))
+        baselines.update(part["baselines"])
+        results.update(part["results"])
+    if not results:
+        print("merge: no partials found")
+        return 1
+    run_at = datetime.now(timezone.utc).isoformat()
+    status, full = _summarize(baselines, results, run_at, None)
+    _write_outputs(status, full, results_path)
     return 0
 
 
@@ -259,10 +331,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--gate", action="store_true")
     ap.add_argument("--results", default=None)
+    ap.add_argument("--shard", type=int, default=None)
+    ap.add_argument("--of", type=int, default=None)
+    ap.add_argument("--partial-out", default=None)
+    ap.add_argument("--merge", default=None,
+                    help="directory of shard partials to merge")
     args = ap.parse_args()
     if args.gate:
         return run_gate()
-    return run_scan(args.results)
+    if args.merge:
+        return run_merge(args.merge, args.results)
+    return run_scan(args.results, args.shard, args.of, args.partial_out)
 
 
 if __name__ == "__main__":

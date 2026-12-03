@@ -9,9 +9,26 @@ permissions:
   contents: write
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install fetcher
+        run: pip install "curl_cffi==0.17.0"
+      - name: Golden gate (extraction safety — zero false prices)
+        run: python3 tools/monitor_scan.py --gate
+
   scan:
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
 
@@ -22,13 +39,65 @@ jobs:
       - name: Install fetcher
         run: pip install "curl_cffi==0.17.0"
 
-      - name: Golden gate (extraction safety — zero false prices)
-        run: python3 tools/monitor_scan.py --gate
+      - name: Open private proxy tunnel (optional — spare egress on sourcing-vps)
+        env:
+          MONITOR_SSH_KEY: ${{ secrets.MONITOR_SSH_KEY }}
+          MONITOR_PROXY_URL: ${{ secrets.MONITOR_PROXY_URL }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s' "$MONITOR_SSH_KEY" > ~/.ssh/monitor_key
+          chmod 600 ~/.ssh/monitor_key
+          if ssh -i ~/.ssh/monitor_key -o StrictHostKeyChecking=accept-new \
+                 -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
+                 -f -N -L 18888:127.0.0.1:18888 ghproxy@81.208.190.81; then
+            for i in $(seq 1 8); do
+              if curl -s --max-time 8 -x "$MONITOR_PROXY_URL" https://www.amazon.eg/ -o /dev/null; then
+                echo "MONITOR_PROXY_URL=$MONITOR_PROXY_URL" >> "$GITHUB_ENV"
+                echo "proxy tunnel up (egress via spare IP)"
+                exit 0
+              fi
+              sleep 2
+            done
+          fi
+          echo "proxy unavailable — this shard scans direct only"
 
-      - name: Monitor scan (verified list vs baselines)
+      - name: Monitor scan shard
         env:
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
-        run: python3 tools/monitor_scan.py --results monitor-results.json
+        run: >
+          python3 tools/monitor_scan.py
+          --shard ${{ matrix.shard }} --of 4
+          --partial-out partial-${{ matrix.shard }}.json
+
+      - name: Upload shard partial
+        uses: actions/upload-artifact@v4
+        with:
+          name: partial-${{ matrix.shard }}
+          path: partial-${{ matrix.shard }}.json
+          retention-days: 7
+
+  merge:
+    needs: scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install fetcher
+        run: pip install "curl_cffi==0.17.0"
+
+      - name: Download shard partials
+        uses: actions/download-artifact@v4
+        with:
+          pattern: partial-*
+          path: partials
+          merge-multiple: true
+
+      - name: Merge partials into monitor status
+        run: python3 tools/monitor_scan.py --merge partials --results monitor-results.json
 
       - name: Upload full results as artifact
         uses: actions/upload-artifact@v4
