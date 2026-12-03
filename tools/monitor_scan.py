@@ -137,6 +137,13 @@ def extract_price(html):
     return None
 
 
+def has_buybox_container(html):
+    if any(f'id="{pid}"' in html
+           for pid in ("priceblock_ourprice", "priceblock_dealprice")):
+        return True
+    return any(f'id="{cid}"' in html for cid in CONTAINERS)
+
+
 def classify(html, status_code, final_url, asin):
     if status_code != 200 or any(m in html for m in BLOCK_MARKERS):
         return {"status": "blocked", "price": None}
@@ -148,7 +155,12 @@ def classify(html, status_code, final_url, asin):
         return {"status": "priced", "price": price}
     if any(mk in html for mk in OOS_MARKERS):
         return {"status": "out_of_stock", "price": None}
-    return {"status": "no_price", "price": None}
+    # light page: full-size 200 response but NO buy-box container at all
+    # (Amazon served a stripped page). Recorded per scan in the status —
+    # manager's proposal (msg 1704): a rising light rate is the early
+    # warning that sessions need warming before the scan.
+    return {"status": "no_price", "price": None,
+            "light": not has_buybox_container(html)}
 
 
 PROXY_URL = os.environ.get("MONITOR_PROXY_URL") or None
@@ -251,10 +263,13 @@ def run_gate():
 def _summarize(baselines, results, run_at, duration):
     counts = {"priced": 0, "blocked": 0, "no_price": 0, "out_of_stock": 0}
     routes = {"direct": 0, "proxy": 0}
+    light = 0
     candidates = []
     full = {}
     for asin, res in results.items():
         counts[res["status"]] = counts.get(res["status"], 0) + 1
+        if res.get("light"):
+            light += 1
         routes[res.get("route", "direct")] = routes.get(res.get("route", "direct"), 0) + 1
         base = baselines[asin]["baseline"]
         entry = {"status": res["status"], "price": res["price"],
@@ -275,6 +290,8 @@ def _summarize(baselines, results, run_at, duration):
         "no_price": counts["no_price"],
         "out_of_stock": counts["out_of_stock"],
         "priced_rate": round(counts["priced"] / max(len(baselines), 1) * 100, 1),
+        "light_pages": light,
+        "light_rate": round(light / max(len(baselines), 1) * 100, 1),
         "routes": routes,
         "duration_secs": duration,
         "candidates": candidates,
