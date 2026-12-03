@@ -1774,5 +1774,14 @@
     "still_blocked_reasons": {
       "short_page": 106
     }
+  },
+  "rescue2": {
+    "at": "2026-12-03T23:31:51.004087+00:00",
+    "attempted": 106,
+    "recovered": 0,
+    "recovered_priced": 0,
+    "still_blocked_reasons": {
+      "short_page": 106
+    }
   }
 }
