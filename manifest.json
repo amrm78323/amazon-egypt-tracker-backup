@@ -1,20 +1,20 @@
 {
-  "generated_at": "2026-12-03T14:50:49.294901+00:00",
+  "generated_at": "2026-12-03T15:50:16.348249+00:00",
   "files": [
     {
       "name": "newlist-verified.txt",
-      "size": 662223,
-      "sha256": "501b5592904eaa2ad4f87929bb6d1561b07349b53eb342e6e1bc17cd6cc65b52"
+      "size": 691020,
+      "sha256": "564201d1bfe8469c89945829f6baaac9a085f229552335b1ad3602155f63c598"
     },
     {
       "name": "newlist-rejected.txt",
-      "size": 238021,
-      "sha256": "65e489fff482258d38fa986b2f0781c0c9e33099228f4999ecdbaa1bd615f51f"
+      "size": 242605,
+      "sha256": "977ea957affdf1c9c745563dd2e82602ff658ad1a69d6f1dc603b41328812d25"
     },
     {
       "name": "newlist-candidates.txt",
-      "size": 40867,
-      "sha256": "cffbf743d7d828dbb9b05bfa9bd5175ca158c202b6184f03107d4d2730b8437c"
+      "size": 29044,
+      "sha256": "7dff4b655be207c16ce06407d3be51f2bb0cca3e416112f6ccf39f816248fede"
     },
     {
       "name": "newlist-exclusion-asins.txt",
@@ -23,18 +23,18 @@
     },
     {
       "name": "newlist-state.json",
-      "size": 66018,
-      "sha256": "9c3f61c8771be4e772d4528738d573135e2499dea4f8922230879a41028adb36"
+      "size": 71318,
+      "sha256": "0890f733da62e44eb5e731e4ffd6629936b796147d144bbf1b77dd2c895c08c7"
     },
     {
       "name": "newlist-price-only.txt",
-      "size": 1636,
-      "sha256": "428928930de8dcd7320a1ed3a40e136605396b4a3d5412c1585e61abc030bdd7"
+      "size": 609,
+      "sha256": "3d27e3278b699795cff84d29345ffae3f7a2e305ef5650b6bf2942db5ffe6073"
     },
     {
       "name": "gas-cookers-price-watch-state.json",
-      "size": 26942,
-      "sha256": "a3ef503e66cba3be9f20131296bcf56fa2548f5c891113722b13a7ed3542e614"
+      "size": 30989,
+      "sha256": "fdbdb429e4e20618b8bca5ec5e4b8f20f7d2b1db0a7bd770ac9738dcf20973fa"
     },
     {
       "name": "gas-cookers-price-watch-list.json",
@@ -68,8 +68,8 @@
     },
     {
       "name": "deals-scan-state.json",
-      "size": 9553,
-      "sha256": "b9ee7c3dff7613de8ad1660a654749e54111c8df663ffabf3b6ba1f88dd44a85"
+      "size": 9718,
+      "sha256": "6ca7956ad80590e6f25c96c55343bea99d75a4675a0e69e3e00198fb3422c435"
     }
   ]
 }
