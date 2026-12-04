@@ -1494,12 +1494,12 @@
     }
   },
   "rescue": {
-    "at": "2026-12-04T10:44:23.308939+00:00",
-    "attempted": 244,
+    "at": "2026-12-04T12:16:36.171463+00:00",
+    "attempted": 800,
     "recovered": 0,
     "recovered_priced": 0,
     "still_blocked_reasons": {
-      "short_page": 225
+      "short_page": 636
     }
   }
 }
