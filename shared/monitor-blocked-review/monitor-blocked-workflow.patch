@@ -1,0 +1,33 @@
+--- /tmp/mgr_monitor.yml	2026-12-04 14:13:59.936840068 +0000
++++ monitor.yml.new	2026-12-04 14:15:54.412954495 +0000
+@@ -110,6 +110,21 @@
+       - name: Merge partials into monitor status
+         run: python3 tools/monitor_scan.py --merge partials --results monitor-results.json
+ 
++      - name: Write blocked list for git-only rescue
++        env:
++          RUN_ID: ${{ github.run_id }}
++        run: |
++          python3 - <<'PY'
++          import json, os
++          full = json.load(open("monitor-results.json"))["results"]
++          st = json.load(open("meta/monitor-status.json"))
++          blocked = sorted(a for a, r in full.items() if r.get("status") == "blocked")
++          json.dump({"run_id": int(os.environ["RUN_ID"]),
++                     "run_at": st["run_at"], "blocked": blocked},
++                    open("meta/monitor-blocked.json", "w"))
++          print(f"blocked list: {len(blocked)} asins")
++          PY
++
+       - name: Upload full results as artifact
+         uses: actions/upload-artifact@v4
+         with:
+@@ -121,7 +136,7 @@
+         run: |
+           git config user.name "github-actions"
+           git config user.email "actions@github.com"
+-          git add meta/monitor-status.json
++          git add meta/monitor-status.json meta/monitor-blocked.json
+           if git diff --cached --quiet; then
+             echo "monitor status unchanged"
+             exit 0
