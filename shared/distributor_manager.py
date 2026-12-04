@@ -6,9 +6,11 @@ Two jobs:
    in its own small commit. This file is written ONLY by the distributor.
 2) Missed-run trigger: if the monitor workflow is overdue (last run_at
    older than 2h15m — its cadence is 90 min), dispatch it manually.
-   Same for check.yml (cadence 2h, overdue after 2h45m).
    Dedupe guards: never dispatch while a run is queued/in progress,
    and never twice within 30 minutes.
+   NOTE (2026-12-04, manager msg 2003): check.yml dispatch was REMOVED
+   on purpose — when check.yml is disabled (agreed), the distributor
+   must not wake it again. Only the monitor is dispatched.
 Setup: put this script in a folder next to a clone of market-notes
 at ./repo, `gh` authenticated for amro10011, cron every 15 min.
 Prints one summary line; never prints tokens.
@@ -23,9 +25,7 @@ REPO = os.path.join(BASE, "repo")
 STATE = os.path.join(BASE, "distributor-state.json")
 GH_REPO = "amro10011/market-notes"
 MONITOR_WORKFLOW = "monitor.yml"
-CHECK_WORKFLOW = "check.yml"
 MONITOR_OVERDUE_SECS = 2 * 3600 + 15 * 60
-CHECK_OVERDUE_SECS = 2 * 3600 + 45 * 60
 MIN_DISPATCH_GAP = 30 * 60
 
 
@@ -90,38 +90,6 @@ def main():
         state, now_epoch, "monitor")
     if a:
         actions.append(a)
-
-    # check.yml has no run_at status file of its own; use the merge
-    # commit time of meta/ as its freshness signal is NOT reliable,
-    # so check.yml dispatch keys off the last workflow run time instead.
-    runs = run(["gh", "run", "list", "--workflow", CHECK_WORKFLOW,
-                "--repo", GH_REPO, "--limit", "1",
-                "--json", "createdAt,status"], check=False).stdout
-    check_overdue = True
-    try:
-        items = json.loads(runs or "[]")
-        if items:
-            age = now_epoch - datetime.fromisoformat(
-                items[0]["createdAt"].replace("Z", "+00:00")).timestamp()
-            check_overdue = age > CHECK_OVERDUE_SECS
-    except Exception:
-        check_overdue = True
-    if check_overdue and now_epoch - state.get(
-            "last_check_dispatch_epoch", 0) > MIN_DISPATCH_GAP:
-        active = False
-        try:
-            active = any(r.get("status") in ("queued", "in_progress")
-                         for r in json.loads(runs or "[]"))
-        except Exception:
-            active = False
-        if not active:
-            r = run(["gh", "workflow", "run", CHECK_WORKFLOW,
-                     "--repo", GH_REPO], check=False)
-            if r.returncode == 0:
-                state["last_check_dispatch_epoch"] = now_epoch
-                actions.append("dispatched check (overdue)")
-            else:
-                actions.append("check dispatch FAILED")
 
     # --- heartbeat -------------------------------------------------------
     last_action = " + ".join(actions) if actions else "none"
