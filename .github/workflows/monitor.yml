@@ -30,7 +30,12 @@ jobs:
           [ -f meta/gate-watch.json ] && git add meta/gate-watch.json || true
           git add tools/monitor_scan.py
           if ! git diff --cached --quiet; then
-            git commit -m "gate watch: auto-flip record [skip ci]" && git push || echo "gate-watch push failed (record retries next run)"
+            git commit -m "gate watch: auto-flip record [skip ci]"
+            # The repo moves under us (heartbeat/sweeper commits): rebase
+            # before pushing, or the record is lost like the manager's
+            # run #9 (push rejected: fetch first). Still best-effort.
+            git pull --rebase origin main || echo "gate-watch rebase failed (record retries next run)"
+            git push || echo "gate-watch push failed (record retries next run)"
           fi
 
   scan:
