@@ -1,19 +1,26 @@
 {
-  "run_at": "2026-12-04T13:51:43.653252+00:00",
+  "run_at": "2026-12-04T14:59:13.286847+00:00",
   "total": 4069,
-  "priced": 3834,
-  "blocked": 53,
-  "no_price": 44,
-  "out_of_stock": 138,
-  "priced_rate": 94.2,
+  "priced": 3736,
+  "blocked": 154,
+  "no_price": 42,
+  "out_of_stock": 137,
+  "priced_rate": 91.8,
   "light_pages": 0,
   "light_rate": 0.0,
   "routes": {
-    "direct": 1204,
-    "proxy": 2865
+    "direct": 2642,
+    "proxy": 1427
   },
   "duration_secs": null,
   "candidates": [
+    {
+      "asin": "B07XDXZW4F",
+      "name": "ديفاكتو بلوزة طويلة منسوجة باكمام طويلة وقبة مائلة وقصة مريحة للنساء E1757AX، لون ستون مقاس 3XL",
+      "baseline": 1589.0,
+      "price": 323.19,
+      "drop_pct": 79.7
+    },
     {
       "asin": "B0DQ44DCZX",
       "name": "ديفاكتو بنطلون سويت بانتس نسائي منسوج بقصّة مستقيمة واسعة - كحلي، مقاس S",
@@ -624,13 +631,6 @@
       "drop_pct": 49.9
     },
     {
-      "asin": "B0GDH79R2J",
-      "name": "adidas Breaknet 3.0 women's sneaker (requested B0GDH1MMYJ)",
-      "baseline": 4187.82,
-      "price": 2097.22,
-      "drop_pct": 49.9
-    },
-    {
       "asin": "B0CV5TC4GV",
       "name": "سويتر تريكو بيسيك بقصة عادية وقبة V للنساء من ديفاكتو",
       "baseline": 888.01,
@@ -869,13 +869,6 @@
       "drop_pct": 44.0
     },
     {
-      "asin": "B093X5MPYM",
-      "name": "New Balance 574 Boys sneaker",
-      "baseline": 6199.0,
-      "price": 3471.44,
-      "drop_pct": 44.0
-    },
-    {
       "asin": "B0CZF2CH69",
       "name": "حذاء رياضي باوندر - سكوت رجالي من سكيتشرز",
       "baseline": 4534.21,
@@ -971,6 +964,13 @@
       "name": "حذاء رياضي كارينا 3.0 سنيك تشيك للنساء من بوما",
       "baseline": 6499.0,
       "price": 3835.0,
+      "drop_pct": 41.0
+    },
+    {
+      "asin": "B07WZNL94W",
+      "name": "تيشيرت محبوك باكمام قصيرة وياقة دائرية بقصة مريحة للرجال من ديفاكتو، طراز T5161AZ (DeFacto T5161AZ, Anthracite, XL)",
+      "baseline": 969.0,
+      "price": 571.71,
       "drop_pct": 41.0
     },
     {
@@ -1184,13 +1184,6 @@
       "drop_pct": 38.2
     },
     {
-      "asin": "B07X9SGTVP",
-      "name": "ديفاكتو بنطلون جينز فضفاض من مجموعة خاصة للرجال، ازرق فاتح، مقاس 28",
-      "baseline": 997.0,
-      "price": 618.14,
-      "drop_pct": 38.0
-    },
-    {
       "asin": "B0GD2MM5XQ",
       "name": "حذاء بريك نت 3.0 للرجال من اديداس",
       "baseline": 3839.0,
@@ -1352,13 +1345,6 @@
       "drop_pct": 33.1
     },
     {
-      "asin": "B0C3JYLSC3",
-      "name": "adidas Court Platform suede women's Legend Ink/white 37 1/3 EU",
-      "baseline": 4710.41,
-      "price": 3150.58,
-      "drop_pct": 33.1
-    },
-    {
       "asin": "B0FT43TTK4",
       "name": "حذاء دورامو RC2 M للرجال من اديداس",
       "baseline": 3759.85,
@@ -1401,25 +1387,11 @@
       "drop_pct": 32.2
     },
     {
-      "asin": "B07XB1JMGP",
-      "name": "قميص رياضي طراز C3923AX بقصة ضيقة ورقبة دائري محبوكة بدون أكمام للنساء من ديفاكتو",
-      "baseline": 249.0,
-      "price": 168.89,
-      "drop_pct": 32.2
-    },
-    {
       "asin": "B0CYTFB73V",
       "name": "حذاء في ال كورت 3.0 للرجال من اديداس",
       "baseline": 5249.0,
       "price": 3579.0,
       "drop_pct": 31.8
-    },
-    {
-      "asin": "B07XB1FFW1",
-      "name": "فستان محبوك بأكمام طويلة ورقبة C وقصة عادية للنساء من ديفاكتو، محبوك (قطعة واحدة)",
-      "baseline": 964.0,
-      "price": 660.65,
-      "drop_pct": 31.5
     },
     {
       "asin": "B0H6S67LWD",
@@ -1490,6 +1462,13 @@
       "baseline": 2770.0,
       "price": 1925.41,
       "drop_pct": 30.5
+    },
+    {
+      "asin": "B0GDH79R2J",
+      "name": "adidas Breaknet 3.0 women's sneaker (requested B0GDH1MMYJ)",
+      "baseline": 4187.82,
+      "price": 2919.0,
+      "drop_pct": 30.3
     },
     {
       "asin": "B0GF2D1P5V",
