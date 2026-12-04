@@ -1711,12 +1711,12 @@
     }
   },
   "rescue": {
-    "at": "2026-12-04T09:13:39.087914+00:00",
-    "attempted": 38,
+    "at": "2026-12-04T10:44:23.308939+00:00",
+    "attempted": 244,
     "recovered": 0,
     "recovered_priced": 0,
     "still_blocked_reasons": {
-      "short_page": 23
+      "short_page": 225
     }
   }
 }
