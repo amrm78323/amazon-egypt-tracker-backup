@@ -1,8 +1,8 @@
 diff --git a/.github/workflows/monitor.yml b/.github/workflows/monitor.yml
-index 58f58f4..78d0914 100644
+index 58f58f4..b79d749 100644
 --- a/.github/workflows/monitor.yml
 +++ b/.github/workflows/monitor.yml
-@@ -22,6 +22,16 @@ jobs:
+@@ -22,6 +22,17 @@ jobs:
        - name: Golden gate (extraction safety — zero false prices)
          run: python3 tools/monitor_scan.py --gate
  
@@ -11,7 +11,8 @@ index 58f58f4..78d0914 100644
 +        run: |
 +          git config user.name "muse-relay"
 +          git config user.email "muse-relay@local"
-+          git add meta/gate-watch.json tools/monitor_scan.py
++          [ -f meta/gate-watch.json ] && git add meta/gate-watch.json || true
++          git add tools/monitor_scan.py
 +          if ! git diff --cached --quiet; then
 +            git commit -m "gate watch: auto-flip record [skip ci]" && git push || echo "gate-watch push failed (record retries next run)"
 +          fi
@@ -20,10 +21,10 @@ index 58f58f4..78d0914 100644
      needs: gate
      runs-on: ubuntu-latest
 diff --git a/tools/monitor_scan.py b/tools/monitor_scan.py
-index eae6d85..98aa002 100644
+index eae6d85..3ea7a34 100644
 --- a/tools/monitor_scan.py
 +++ b/tools/monitor_scan.py
-@@ -73,6 +73,15 @@ GOLDEN = {
+@@ -73,6 +73,19 @@ GOLDEN = {
      "B0CG26X7SX": "priced",   # control
  }
  
@@ -33,13 +34,17 @@ index eae6d85..98aa002 100644
 +# to priced (recorded in this file with price + date) instead of failing.
 +# A price change between the two reads resets the streak; a return to
 +# no_price clears it. The two reads must come from two different run ids.
++# Pin rule (manager suggestion, msg 2050): a product that would flip a
++# SECOND time within 7 days is pinned for manual review instead of
++# auto-flipping, so a fluctuating price cannot flip back and forth.
 +GATE_WATCH_PATH = os.path.join(ROOT, "meta", "gate-watch.json")
 +GATE_FLIP_TOLERANCE = 0.02
++GATE_PIN_WINDOW_DAYS = 7
 +
  _AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
  _NUM_RE = re.compile(r"([0-9][0-9,]*\.?[0-9]{0,2})")
  _OFFSCREEN_RE = re.compile(r'<span class="a-offscreen">([^<]+)</span>')
-@@ -234,9 +243,54 @@ def load_baselines():
+@@ -234,9 +247,69 @@ def load_baselines():
      return items
  
  
@@ -60,6 +65,19 @@ index eae6d85..98aa002 100644
 +
 +def _gate_run_id():
 +    return os.environ.get("GITHUB_RUN_ID") or datetime.now(timezone.utc).strftime("local-%Y%m%d%H%M%S")
++
++
++def _flip_within_days(flip, days, today):
++    try:
++        d = datetime.strptime(flip.get("date", ""), "%Y-%m-%d").date()
++    except ValueError:
++        return False
++    return 0 <= (today - d).days <= days
++
++
++def _flips_in_window(watch, asin, days, today):
++    return [f for f in watch.get("flips", [])
++            if f.get("asin") == asin and _flip_within_days(f, days, today)]
 +
 +
 +def _flip_golden_expectation(asin, price, run1, run2):
@@ -90,11 +108,13 @@ index eae6d85..98aa002 100644
 +    watch = _load_gate_watch()
 +    pending = watch.setdefault("pending", {})  # asin -> {price, run_id, at}
 +    flips = watch.setdefault("flips", [])      # [{asin, price, date, runs}]
++    pinned = watch.setdefault("pinned", {})    # asin -> {since, price, flips_7d}
 +    watch_dirty = False
++    today = datetime.now(timezone.utc).date()
      with ThreadPoolExecutor(max_workers=3) as ex:
          results = dict(ex.map(fetch_one, GOLDEN.keys()))
      for asin, expected in GOLDEN.items():
-@@ -244,15 +298,46 @@ def run_gate():
+@@ -244,15 +317,63 @@ def run_gate():
          line = f"  {asin}: {got['status']}"
          if got["price"]:
              line += f" @ {got['price']}"
@@ -103,13 +123,29 @@ index eae6d85..98aa002 100644
 -            failures += 1
 +        if expected == "no_price":
 +            if got["status"] == "priced":
++                if asin in pinned:
++                    line += ("  <-- PINNED FOR MANUAL REVIEW "
++                             f"(flipped {pinned[asin].get('flips_7d', '?')}x in 7d) — GATE FAIL")
++                    failures += 1
++                    print(line)
++                    continue
 +                prev = pending.get(asin)
 +                same_price = bool(prev and prev.get("price")
 +                                  and abs(got["price"] - prev["price"]) / prev["price"] <= GATE_FLIP_TOLERANCE)
 +                if same_price and prev.get("run_id") != run_id:
-+                    if _flip_golden_expectation(asin, got["price"], prev["run_id"], run_id):
-+                        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-+                        flips.append({"asin": asin, "price": got["price"], "date": today,
++                    recent = _flips_in_window(watch, asin, GATE_PIN_WINDOW_DAYS, today)
++                    if recent:
++                        pinned[asin] = {"since": today.strftime("%Y-%m-%d"),
++                                        "price": got["price"],
++                                        "flips_7d": len(recent) + 1}
++                        pending.pop(asin, None)
++                        watch_dirty = True
++                        line += (f"  <-- PINNED FOR MANUAL REVIEW "
++                                 f"(would be flip #{len(recent) + 1} in 7d) — GATE FAIL")
++                        failures += 1
++                    elif _flip_golden_expectation(asin, got["price"], prev["run_id"], run_id):
++                        flips.append({"asin": asin, "price": got["price"],
++                                      "date": today.strftime("%Y-%m-%d"),
 +                                      "runs": [prev["run_id"], run_id]})
 +                        pending.pop(asin, None)
 +                        watch_dirty = True
@@ -117,8 +153,9 @@ index eae6d85..98aa002 100644
 +                                 f"(two consecutive runs) — GATE PASS")
 +                        print(line)
 +                        continue
-+                    line += "  <-- AUTO-FLIP FAILED to edit GOLDEN — GATE FAIL"
-+                    failures += 1
++                    else:
++                        line += "  <-- AUTO-FLIP FAILED to edit GOLDEN — GATE FAIL"
++                        failures += 1
 +                else:
 +                    if prev and not same_price:
 +                        line += (f"  <-- price changed since last read "
@@ -144,3 +181,26 @@ index eae6d85..98aa002 100644
      if failures:
          print(f"gate: FAIL ({failures})")
          return 1
+@@ -282,6 +403,12 @@ def _summarize(baselines, results, run_at, duration):
+                                "drop_pct": entry["drop_pct"]})
+         full[asin] = entry
+     candidates.sort(key=lambda c: -c["drop_pct"])
++    # Gate flip counter (manager msg 2050): flips visible at a glance in
++    # every scan summary, so a restock flip never hides in the gate log.
++    _watch = _load_gate_watch()
++    _today = datetime.now(timezone.utc).date()
++    _recent = [f for f in _watch.get("flips", [])
++               if _flip_within_days(f, GATE_PIN_WINDOW_DAYS, _today)]
+     status = {
+         "run_at": run_at,
+         "total": len(baselines),
+@@ -295,6 +422,9 @@ def _summarize(baselines, results, run_at, duration):
+         "routes": routes,
+         "duration_secs": duration,
+         "candidates": candidates,
++        "gate_flips_7d": len(_recent),
++        "gate_flips": _recent,
++        "gate_pinned": sorted(_watch.get("pinned", {}).keys()),
+     }
+     return status, full
+ 
