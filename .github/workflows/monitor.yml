@@ -27,7 +27,8 @@ jobs:
         run: |
           git config user.name "muse-relay"
           git config user.email "muse-relay@local"
-          git add meta/gate-watch.json tools/monitor_scan.py
+          [ -f meta/gate-watch.json ] && git add meta/gate-watch.json || true
+          git add tools/monitor_scan.py
           if ! git diff --cached --quiet; then
             git commit -m "gate watch: auto-flip record [skip ci]" && git push || echo "gate-watch push failed (record retries next run)"
           fi
