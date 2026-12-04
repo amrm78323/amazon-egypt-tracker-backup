@@ -1623,12 +1623,12 @@
     }
   },
   "rescue": {
-    "at": "2026-12-04T21:32:14.475053+00:00",
+    "at": "2026-12-04T22:47:11.138209+00:00",
     "attempted": 800,
     "recovered": 0,
     "recovered_priced": 0,
     "still_blocked_reasons": {
-      "short_page": 800
+      "short_page": 221
     }
   }
 }
