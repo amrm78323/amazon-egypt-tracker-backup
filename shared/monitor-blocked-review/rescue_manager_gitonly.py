@@ -96,7 +96,7 @@ def main():
     if os.path.exists(STATE):
         st = json.load(open(STATE))
     os.chdir(REPO)
-    sh(["git", "pull", "--rebase", "-q", "origin", "main"])
+    sh(["git", "pull", "--rebase", "--autostash", "-q", "origin", "main"])
     status_path = os.path.join(REPO, "meta", "monitor-status.json")
     if not os.path.exists(status_path):
         print("RESCUE SKIP: no monitor status yet")
@@ -219,7 +219,7 @@ def main():
     if c.returncode == 0:
         p = sh(["git", "push", "-q", "origin", "main"])
         if p.returncode != 0:
-            sh(["git", "pull", "--rebase", "-q", "origin", "main"])
+            sh(["git", "pull", "--rebase", "--autostash", "-q", "origin", "main"])
             sh(["git", "push", "-q", "origin", "main"])
     json.dump({"run_at": run_at, "results": full}, open(MERGED, "w"))
     still = sorted(a for a, e in full.items() if e["status"] == "blocked")
