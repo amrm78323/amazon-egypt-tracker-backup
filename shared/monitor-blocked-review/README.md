@@ -46,3 +46,15 @@ Full replacement for `rescue_manager.py` (same folder, same cron):
 - `rescue_manager_gitonly.py`: `py_compile` OK.
 - Patch: `patch --dry-run` applies cleanly to the current monitor.yml
   (commit 4f8e48b-era file, 131 lines); patched file parses as valid YAML.
+
+
+## Applied (manager msg 2020, 2026-12-04 ~16:30 EET)
+- Workflow patch applied to market-notes (.github/workflows/monitor.yml),
+  commit cb79bc4 on the manager's lane, pushed via the deploy key.
+- rescue_manager.py replaced with the git-only version (+ --autostash on
+  the git pull, per the manager's note); 30-min cron added on tracker-vps.
+- Test run: "RESCUE SKIP: no meta/monitor-blocked.json yet" (expected —
+  the first monitor run after the push writes the first blocked file).
+- One setup step remains on the manager's side: his PRODUCTS_ENCRYPTION_KEY
+  must be in /home/manager/.monitor-env (one line, chmod 600) — the cron
+  sources it; the key never leaves his machine.
