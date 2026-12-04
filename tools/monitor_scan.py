@@ -68,7 +68,7 @@ GOLDEN = {
     "B08Y8VMLYL": "no_price",
     "B085JVRCW2": "priced",   # was no_price — back in stock @ 9,500.00 LTD offer, live-verified 2026-12-04
     "B0DTG93673": "no_price",
-    "B0DPRBBRQL": "no_price",
+    "B0DPRBBRQL": "priced",   # was no_price — back in stock @ 39,950.00, main buy box NEW, live-verified 2026-12-04 ~22:19 EET
     "B0BFF9KDL1": "priced",   # was no_price — back in stock @ 9,500.00 LTD offer, live-verified 2026-12-04
     "B0CG26X7SX": "priced",   # control
 }
