@@ -1,16 +1,16 @@
 {
-  "run_at": "2026-12-04T07:56:52.097845+00:00",
+  "run_at": "2026-12-04T08:57:51.884799+00:00",
   "total": 3907,
-  "priced": 3757,
-  "blocked": 21,
-  "no_price": 37,
-  "out_of_stock": 92,
-  "priced_rate": 96.2,
+  "priced": 3752,
+  "blocked": 23,
+  "no_price": 38,
+  "out_of_stock": 94,
+  "priced_rate": 96.0,
   "light_pages": 0,
   "light_rate": 0.0,
   "routes": {
-    "direct": 3816,
-    "proxy": 91
+    "direct": 3709,
+    "proxy": 198
   },
   "duration_secs": null,
   "candidates": [
@@ -470,6 +470,13 @@
       "drop_pct": 50.3
     },
     {
+      "asin": "B001LDJ574",
+      "name": "حذاء رياضي للرجال 480 V1 من نيو بالانس",
+      "baseline": 5988.68,
+      "price": 2982.05,
+      "drop_pct": 50.2
+    },
+    {
       "asin": "B0HJSPTPW1",
       "name": "LC Waikiki women's printed oversized sweatshirt L",
       "baseline": 1648.5,
@@ -738,6 +745,13 @@
     {
       "asin": "B0FS19MVFQ",
       "name": "سترة تريكو بياقة مستديرة وقصة مريحة للرجال، طراز E8390AX من ديفاكتو، قطعة واحدة (DeFacto Relax Tricot Pullover E8390AX, Light Brown, 3XL)",
+      "baseline": 1962.0,
+      "price": 1035.0,
+      "drop_pct": 47.2
+    },
+    {
+      "asin": "B07X8X5XW8",
+      "name": "ديفاكتو بلوفر تريكو بقصة مريحة ورقبة دائرية ضيقة للرجال E8390AX بلون بيج فاتح ميلانج مقاس XL",
       "baseline": 1962.0,
       "price": 1035.0,
       "drop_pct": 47.2
@@ -1427,13 +1441,6 @@
       "baseline": 5249.0,
       "price": 3579.0,
       "drop_pct": 31.8
-    },
-    {
-      "asin": "B0DX73QVR3",
-      "name": "حذاء سكيتشرز بوبس فليكس للنساء (ليلي)",
-      "baseline": 4139.0,
-      "price": 2828.28,
-      "drop_pct": 31.7
     },
     {
       "asin": "B07XB1FFW1",
