@@ -1753,12 +1753,12 @@
     }
   },
   "rescue": {
-    "at": "2026-12-03T22:15:06.989336+00:00",
-    "attempted": 121,
+    "at": "2026-12-04T00:43:57.945294+00:00",
+    "attempted": 190,
     "recovered": 0,
     "recovered_priced": 0,
     "still_blocked_reasons": {
-      "short_page": 106
+      "short_page": 112
     }
   }
 }
