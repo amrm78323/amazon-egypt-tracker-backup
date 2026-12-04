@@ -1,0 +1,146 @@
+diff --git a/.github/workflows/monitor.yml b/.github/workflows/monitor.yml
+index 58f58f4..78d0914 100644
+--- a/.github/workflows/monitor.yml
++++ b/.github/workflows/monitor.yml
+@@ -22,6 +22,16 @@ jobs:
+       - name: Golden gate (extraction safety — zero false prices)
+         run: python3 tools/monitor_scan.py --gate
+ 
++      - name: Persist gate watch (auto-flip record)
++        if: always()
++        run: |
++          git config user.name "muse-relay"
++          git config user.email "muse-relay@local"
++          git add meta/gate-watch.json tools/monitor_scan.py
++          if ! git diff --cached --quiet; then
++            git commit -m "gate watch: auto-flip record [skip ci]" && git push || echo "gate-watch push failed (record retries next run)"
++          fi
++
+   scan:
+     needs: gate
+     runs-on: ubuntu-latest
+diff --git a/tools/monitor_scan.py b/tools/monitor_scan.py
+index eae6d85..98aa002 100644
+--- a/tools/monitor_scan.py
++++ b/tools/monitor_scan.py
+@@ -73,6 +73,15 @@ GOLDEN = {
+     "B0CG26X7SX": "priced",   # control
+ }
+ 
++# Gate auto-flip (manager order, msg 2048, 2026-12-04): a no_price product
++# that returns priced on TWO CONSECUTIVE runs at the same price (±2%) is a
++# genuine restock, not an extraction error — the gate flips its expectation
++# to priced (recorded in this file with price + date) instead of failing.
++# A price change between the two reads resets the streak; a return to
++# no_price clears it. The two reads must come from two different run ids.
++GATE_WATCH_PATH = os.path.join(ROOT, "meta", "gate-watch.json")
++GATE_FLIP_TOLERANCE = 0.02
++
+ _AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+ _NUM_RE = re.compile(r"([0-9][0-9,]*\.?[0-9]{0,2})")
+ _OFFSCREEN_RE = re.compile(r'<span class="a-offscreen">([^<]+)</span>')
+@@ -234,9 +243,54 @@ def load_baselines():
+     return items
+ 
+ 
++def _load_gate_watch():
++    try:
++        with open(GATE_WATCH_PATH) as f:
++            d = json.load(f)
++        return d if isinstance(d, dict) else {}
++    except (OSError, ValueError):
++        return {}
++
++
++def _save_gate_watch(d):
++    os.makedirs(os.path.dirname(GATE_WATCH_PATH), exist_ok=True)
++    with open(GATE_WATCH_PATH, "w") as f:
++        json.dump(d, f, indent=1)
++
++
++def _gate_run_id():
++    return os.environ.get("GITHUB_RUN_ID") or datetime.now(timezone.utc).strftime("local-%Y%m%d%H%M%S")
++
++
++def _flip_golden_expectation(asin, price, run1, run2):
++    """Rewrite this file's GOLDEN entry no_price -> priced, recording the
++    flip (new expected price + date) so a later review knows the expectation
++    changed because the product came back in stock, not because of an
++    extraction error. Returns True if the edit applied."""
++    path = os.path.abspath(__file__)
++    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
++    src = open(path).read()
++    pat = re.compile(r'^(\s*"' + re.escape(asin) + r'"\s*:\s*)"no_price",.*$', re.M)
++
++    def _repl(m):
++        return (f'{m.group(1)}"priced",   # AUTO-FLIP {today}: back in stock @ {price:.2f} '
++                f'— two consecutive priced reads (runs {run1}, {run2})')
++
++    src2, n = pat.subn(_repl, src, count=1)
++    if n != 1:
++        return False
++    open(path, "w").write(src2)
++    return True
++
++
+ def run_gate():
+     print("golden gate: fetching 6 pages")
+     failures = 0
++    run_id = _gate_run_id()
++    watch = _load_gate_watch()
++    pending = watch.setdefault("pending", {})  # asin -> {price, run_id, at}
++    flips = watch.setdefault("flips", [])      # [{asin, price, date, runs}]
++    watch_dirty = False
+     with ThreadPoolExecutor(max_workers=3) as ex:
+         results = dict(ex.map(fetch_one, GOLDEN.keys()))
+     for asin, expected in GOLDEN.items():
+@@ -244,15 +298,46 @@ def run_gate():
+         line = f"  {asin}: {got['status']}"
+         if got["price"]:
+             line += f" @ {got['price']}"
+-        if expected == "no_price" and got["status"] == "priced":
+-            line += "  <-- FALSE PRICE — GATE FAIL"
+-            failures += 1
++        if expected == "no_price":
++            if got["status"] == "priced":
++                prev = pending.get(asin)
++                same_price = bool(prev and prev.get("price")
++                                  and abs(got["price"] - prev["price"]) / prev["price"] <= GATE_FLIP_TOLERANCE)
++                if same_price and prev.get("run_id") != run_id:
++                    if _flip_golden_expectation(asin, got["price"], prev["run_id"], run_id):
++                        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
++                        flips.append({"asin": asin, "price": got["price"], "date": today,
++                                      "runs": [prev["run_id"], run_id]})
++                        pending.pop(asin, None)
++                        watch_dirty = True
++                        line += (f"  <-- AUTO-FLIP to priced @ {got['price']} "
++                                 f"(two consecutive runs) — GATE PASS")
++                        print(line)
++                        continue
++                    line += "  <-- AUTO-FLIP FAILED to edit GOLDEN — GATE FAIL"
++                    failures += 1
++                else:
++                    if prev and not same_price:
++                        line += (f"  <-- price changed since last read "
++                                 f"({prev['price']} -> {got['price']}) — streak reset")
++                    pending[asin] = {"price": got["price"], "run_id": run_id,
++                                     "at": datetime.now(timezone.utc).isoformat()}
++                    watch_dirty = True
++                    line += "  <-- FALSE PRICE — GATE FAIL (first priced read recorded)"
++                    failures += 1
++            elif got["status"] == "no_price":
++                if asin in pending:  # streak broken: back to no_price
++                    pending.pop(asin)
++                    watch_dirty = True
++            # blocked: leave any pending record as-is (unknown, not a reset)
+         elif expected == "priced" and got["status"] == "blocked":
+             line += "  (control blocked — not evaluated)"
+         elif expected == "priced" and got["status"] != "priced":
+             line += "  <-- CONTROL NOT PRICED — GATE FAIL"
+             failures += 1
+         print(line)
++    if watch_dirty:
++        _save_gate_watch(watch)
+     if failures:
+         print(f"gate: FAIL ({failures})")
+         return 1

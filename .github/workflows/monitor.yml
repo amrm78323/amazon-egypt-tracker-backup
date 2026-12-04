@@ -22,6 +22,16 @@ jobs:
       - name: Golden gate (extraction safety — zero false prices)
         run: python3 tools/monitor_scan.py --gate
 
+      - name: Persist gate watch (auto-flip record)
+        if: always()
+        run: |
+          git config user.name "muse-relay"
+          git config user.email "muse-relay@local"
+          git add meta/gate-watch.json tools/monitor_scan.py
+          if ! git diff --cached --quiet; then
+            git commit -m "gate watch: auto-flip record [skip ci]" && git push || echo "gate-watch push failed (record retries next run)"
+          fi
+
   scan:
     needs: gate
     runs-on: ubuntu-latest
