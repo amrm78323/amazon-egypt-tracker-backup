@@ -223,13 +223,21 @@ def fetch_one(asin):
     (split-run second half), when the spare-egress proxy goes first and
     direct is the fallback. MONITOR_PROXY_URL is the spare-egress proxy
     on sourcing-vps, reached through an SSH tunnel. Route is recorded.
-    (Manager msg 2360, 2026-12-05: split run, second half via spare-IP.)"""
+    (Manager msg 2360, 2026-12-05: split run, second half via spare-IP.)
+    blocked_on (manager msg 2379): every route that returned blocked for
+    this page — even when the other route later priced it. A page that
+    ends blocked failed on BOTH routes, so a plain partition of the
+    blocked set by final route would read 0 direct / all proxy and
+    mislead; the per-route counts are the real blocking pressure per
+    egress, and the priced-by-route counts show which route delivers."""
     url = f"https://www.amazon.eg/dp/{asin}"
     last = {"status": "blocked", "price": None}
+    blocked_on = []
     order = (True, False) if PROXY_FIRST else (False, True)
     for use_proxy in order:
         if use_proxy and not PROXY_URL:
             continue  # no proxy configured: fall through to direct
+        route_blocked = True
         for _ in range(2):
             try:
                 html, code, final = _fetch(url, use_proxy)
@@ -237,12 +245,17 @@ def fetch_one(asin):
             except Exception:
                 last = {"status": "blocked", "price": None}
             if last["status"] != "blocked":
+                route_blocked = False
                 break
             time.sleep(1.5)
+        if route_blocked:
+            blocked_on.append("proxy" if use_proxy else "direct")
         if last["status"] != "blocked":
             last["route"] = "proxy" if use_proxy else "direct"
+            last["blocked_on"] = blocked_on
             return asin, last
     last["route"] = "proxy" if PROXY_URL else "direct"
+    last["blocked_on"] = blocked_on
     return asin, last
 
 
@@ -407,6 +420,15 @@ def run_gate():
 def _summarize(baselines, results, run_at, duration):
     counts = {"priced": 0, "blocked": 0, "no_price": 0, "out_of_stock": 0}
     routes = {"direct": 0, "proxy": 0}
+    # Blocked split by route (manager msg 2379): per-route blocking
+    # pressure — pages blocked on that route during the scan. A page
+    # blocked on both routes counts in both; a page priced via the
+    # other route still counts as blocked on the route that failed it.
+    # (A plain partition of final-blocked pages would be degenerate:
+    # every blocked page failed on both routes, so it would read
+    # 0 direct / all proxy.) Results without blocked_on (older format)
+    # fall back to the recorded route of blocked pages.
+    blocked_by_route = {"direct": 0, "proxy": 0}
     light = 0
     candidates = []
     full = {}
@@ -415,9 +437,17 @@ def _summarize(baselines, results, run_at, duration):
         if res.get("light"):
             light += 1
         routes[res.get("route", "direct")] = routes.get(res.get("route", "direct"), 0) + 1
+        if res.get("blocked_on"):
+            for r in res["blocked_on"]:
+                blocked_by_route[r] = blocked_by_route.get(r, 0) + 1
+        elif res["status"] == "blocked":
+            r = res.get("route", "direct")
+            blocked_by_route[r] = blocked_by_route.get(r, 0) + 1
         base = baselines[asin]["baseline"]
         entry = {"status": res["status"], "price": res["price"],
                  "baseline": base, "route": res.get("route", "direct")}
+        if res.get("blocked_on"):
+            entry["blocked_on"] = res["blocked_on"]
         if res["status"] == "priced" and res["price"] <= base * (1 - DROP_THRESHOLD):
             drop = (base - res["price"]) / base
             entry["drop_pct"] = round(drop * 100, 1)
@@ -437,6 +467,8 @@ def _summarize(baselines, results, run_at, duration):
         "total": len(baselines),
         "priced": counts["priced"],
         "blocked": counts["blocked"],
+        "blocked_direct": blocked_by_route.get("direct", 0),
+        "blocked_proxy": blocked_by_route.get("proxy", 0),
         "no_price": counts["no_price"],
         "out_of_stock": counts["out_of_stock"],
         "priced_rate": round(counts["priced"] / max(len(baselines), 1) * 100, 1),
