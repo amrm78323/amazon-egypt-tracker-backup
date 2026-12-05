@@ -339,6 +339,7 @@ def _flip_golden_expectation(asin, price, run1, run2):
 def run_gate():
     print("golden gate: fetching 6 pages")
     failures = 0
+    shape_change = False
     run_id = _gate_run_id()
     watch = _load_gate_watch()
     pending = watch.setdefault("pending", {})  # asin -> {price, run_id, at}
@@ -405,11 +406,21 @@ def run_gate():
         elif expected == "priced" and got["status"] == "blocked":
             line += "  (control blocked — not evaluated)"
         elif expected == "priced" and got["status"] != "priced":
-            line += "  <-- CONTROL NOT PRICED — GATE FAIL"
-            failures += 1
+            if asin == "B0CG26X7SX" and got["status"] == "no_price":
+                # Manager msg 2541 (2026-12-05): the control's offer moved
+                # into the drawer (single NEW offer, buy box empty) — a
+                # page-shape change, not an extraction failure. Mark it and
+                # do not stop the round; a drawer-price fallback comes later.
+                line += "  <-- PAGE-SHAPE CHANGE (drawer-only offer) — not counted"
+                shape_change = True
+            else:
+                line += "  <-- CONTROL NOT PRICED — GATE FAIL"
+                failures += 1
         print(line)
     if watch_dirty:
         _save_gate_watch(watch)
+    if shape_change:
+        print("gate: control page-shape change noted (B0CG26X7SX) — round proceeds")
     if failures:
         print(f"gate: FAIL ({failures})")
         return 1
