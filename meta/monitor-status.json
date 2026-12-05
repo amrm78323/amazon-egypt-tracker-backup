@@ -1,11 +1,11 @@
 {
   "run_at": "2026-12-05T11:44:46.355529+00:00",
   "total": 4737,
-  "priced": 4076,
-  "blocked": 421,
-  "no_price": 52,
-  "out_of_stock": 188,
-  "priced_rate": 86.0,
+  "priced": 4490,
+  "blocked": 0,
+  "no_price": 53,
+  "out_of_stock": 194,
+  "priced_rate": 94.8,
   "light_pages": 0,
   "light_rate": 0.0,
   "routes": {
@@ -169,6 +169,13 @@
       "drop_pct": 61.8
     },
     {
+      "asin": "B0HCYYLHYH",
+      "name": "Levi's",
+      "baseline": 1486.5,
+      "price": 575.0,
+      "drop_pct": 61.3
+    },
+    {
       "asin": "B07X2RGLDT",
       "name": "ديفاكتو سويت شيرت منسوج بقصة واسعة للنساء، لون رمادي فاتح، مقاس L",
       "baseline": 1016.0,
@@ -204,6 +211,41 @@
       "drop_pct": 60.1
     },
     {
+      "asin": "B0HJSWMWJD",
+      "name": "LC Waikiki women's embroidered baseball cap beige",
+      "baseline": 598.5,
+      "price": 239.0,
+      "drop_pct": 60.1
+    },
+    {
+      "asin": "B0HJWJKP3B",
+      "name": "بوكسر قطن بقصة منتظمة للرجال من ال سي وايكيكي - 3 قطع",
+      "baseline": 748.5,
+      "price": 299.0,
+      "drop_pct": 60.1
+    },
+    {
+      "asin": "B0HQ49RBYJ",
+      "name": "LC واكيكي بلوزة منقوشة برقبة دائرية ضيقة للنساء S3J942Z8-F9C-1",
+      "baseline": 673.5,
+      "price": 269.0,
+      "drop_pct": 60.1
+    },
+    {
+      "asin": "B0HKSZKMGW",
+      "name": "جوارب رياضية للرجال 5 أزواج من LC وايكيكي S63021Z8-K00-1",
+      "baseline": 523.5,
+      "price": 209.0,
+      "drop_pct": 60.1
+    },
+    {
+      "asin": "B0HQ48Z6K6",
+      "name": "LC واكيكي بنطلون جينز بقصة اسطوانية للنساء W5Ns18Z8-Jvu-1",
+      "baseline": 1948.5,
+      "price": 779.0,
+      "drop_pct": 60.0
+    },
+    {
       "asin": "B0G4X3S2ZM",
       "name": "LC WAIKIKI men's U-neck jersey vest pack of 2 size L",
       "baseline": 748.5,
@@ -222,6 +264,27 @@
       "name": "LC WAIKIKI men's regular sweatpants Anthracite L — SINGLE NEW OFFER via See All Buying Options (blank buy box)",
       "baseline": 1498.5,
       "price": 599.4,
+      "drop_pct": 60.0
+    },
+    {
+      "asin": "B0HLFXZ6PZ",
+      "name": "LC WAIKIKI men's printed sweatshirt W6AF88Z8-4SF beige S",
+      "baseline": 1348.5,
+      "price": 539.0,
+      "drop_pct": 60.0
+    },
+    {
+      "asin": "B0HJSTNNQ3",
+      "name": "LC واكيكي سويتر صوف بقبة بولو وازرار للنساء",
+      "baseline": 898.5,
+      "price": 359.0,
+      "drop_pct": 60.0
+    },
+    {
+      "asin": "B0HKTNFMJN",
+      "name": "بنطلون رياضي بأستك عند الخصر للنساء من ال سي وايكيكي",
+      "baseline": 2248.5,
+      "price": 899.0,
       "drop_pct": 60.0
     },
     {
@@ -251,6 +314,27 @@
       "baseline": 4923.9,
       "price": 2149.0,
       "drop_pct": 56.4
+    },
+    {
+      "asin": "B0HLXNPCR2",
+      "name": "بنطلون للرجال من ال سي وايكيكي",
+      "baseline": 1348.5,
+      "price": 599.0,
+      "drop_pct": 55.6
+    },
+    {
+      "asin": "B0HKT5H31D",
+      "name": "LC Waikiki men's printed crew-neck t-shirt (requested B0HKT5FYM5)",
+      "baseline": 733.95,
+      "price": 329.0,
+      "drop_pct": 55.2
+    },
+    {
+      "asin": "B0HKT9QCQ5",
+      "name": "بنطلون رياضي للنساء بخصر مرتفع وملمس ناعم، من ال سي وايكيكي",
+      "baseline": 1348.5,
+      "price": 606.0,
+      "drop_pct": 55.1
     },
     {
       "asin": "B0CQHBZBMM",
@@ -344,6 +428,13 @@
       "drop_pct": 50.2
     },
     {
+      "asin": "B0HJW1X5TF",
+      "name": "تي شيرت للرجال بطبعة بروكلين ورقبة دائرية من ال سي وايكيكي (LC WAIKIKI Brooklyn Printed T Shirt)",
+      "baseline": 673.5,
+      "price": 336.0,
+      "drop_pct": 50.1
+    },
+    {
       "asin": "B0C3R42QW1",
       "name": "قميص كلاسيك بجيب وقصة عادية للرجال من ليفايس",
       "baseline": 3155.85,
@@ -365,6 +456,41 @@
       "drop_pct": 50.0
     },
     {
+      "asin": "B0HKSVT7LV",
+      "name": "بنطلون رياضي نسائي بأستك من ال سي وايكيكي",
+      "baseline": 1048.5,
+      "price": 524.0,
+      "drop_pct": 50.0
+    },
+    {
+      "asin": "B0HKSZPSGQ",
+      "name": "LC WAIKIKI men's regular sweatpants Navy M",
+      "baseline": 1348.5,
+      "price": 674.0,
+      "drop_pct": 50.0
+    },
+    {
+      "asin": "B0HQ4FS2GG",
+      "name": "LC واكيكي سويت شيرت مطرز بملمس ناعم للنساء W6Fa39Z8-Gzl-1 (LC WAIKIKI embroidered sweatshirt)",
+      "baseline": 1498.5,
+      "price": 749.0,
+      "drop_pct": 50.0
+    },
+    {
+      "asin": "B0HJT1MNX9",
+      "name": "LC واكيكي بنطلون رياضي بقصة عادية للرجال (LC WAIKIKI regular sweatpants for men, Bordeaux, L)",
+      "baseline": 1348.5,
+      "price": 674.0,
+      "drop_pct": 50.0
+    },
+    {
+      "asin": "B0HKT8M1DG",
+      "name": "بنطلون للرجال من ال سي وايكيكي",
+      "baseline": 1348.5,
+      "price": 674.0,
+      "drop_pct": 50.0
+    },
+    {
       "asin": "B0HKTC6763",
       "name": "LC WAIKIKI women's sports trousers black XL",
       "baseline": 1198.5,
@@ -372,10 +498,24 @@
       "drop_pct": 50.0
     },
     {
+      "asin": "B0HQ1GNQ3Q",
+      "name": "LC واكيكي سويت شيرت سميك كبير الحجم مطبوع عليه Hello Kitty للنساء",
+      "baseline": 1348.5,
+      "price": 674.0,
+      "drop_pct": 50.0
+    },
+    {
       "asin": "B0HQ4TZD1N",
       "name": "سويت شيرت للنساء مطبوع وناعم W6Eu63Z8-E93-1 من ال سي وايكيكي",
       "baseline": 1198.5,
       "price": 599.25,
+      "drop_pct": 50.0
+    },
+    {
+      "asin": "B0HJST9ZC6",
+      "name": "بنطلون بيجامة للرجال مقلم بقصة عادية من ال سي وايكيكي",
+      "baseline": 1048.5,
+      "price": 524.0,
       "drop_pct": 50.0
     },
     {
@@ -390,6 +530,13 @@
       "name": "بنطلون رياضي للرجال من ال سي وايكيكي بقصة عادية",
       "baseline": 1348.5,
       "price": 674.25,
+      "drop_pct": 50.0
+    },
+    {
+      "asin": "B0HJWBFWXH",
+      "name": "كنزة برقبة دائرية ضيقة مصنوعة من قماش سميك للرجال من ال سي وايكيكي (Beige)",
+      "baseline": 1048.5,
+      "price": 524.0,
       "drop_pct": 50.0
     },
     {
@@ -418,6 +565,20 @@
       "name": "سويت شيرت بياقة بولو للنساء من ال سي وايكيكي، مقاس سمول، لون بني",
       "baseline": 1198.5,
       "price": 599.25,
+      "drop_pct": 50.0
+    },
+    {
+      "asin": "B0HKTRCZKR",
+      "name": "بنطلون رياضي للجري بقصة عادية للرجال من ال سي وايكيكي",
+      "baseline": 2248.5,
+      "price": 1124.0,
+      "drop_pct": 50.0
+    },
+    {
+      "asin": "B0HQ14Z5RC",
+      "name": "LC واكيكي تي شيرت برشلونة مطبوع للرجال",
+      "baseline": 598.5,
+      "price": 299.0,
       "drop_pct": 50.0
     },
     {
@@ -610,6 +771,13 @@
       "drop_pct": 45.5
     },
     {
+      "asin": "B0HKT7BZRS",
+      "name": "بودي نسائي برقبة دائرية من ال سي وايكيكي",
+      "baseline": 748.5,
+      "price": 411.0,
+      "drop_pct": 45.1
+    },
+    {
       "asin": "B0F4G8DM5M",
       "name": "حذاء كلاسيكي Z0132AZ للرجال من ديفاكتو (DeFacto Regular Apache Camel Sleeve — Brown, S)",
       "baseline": 373.46,
@@ -678,6 +846,13 @@
       "baseline": 5988.68,
       "price": 3413.55,
       "drop_pct": 43.0
+    },
+    {
+      "asin": "B0HQ1GR4DK",
+      "name": "LC WAIKIKI Slim Fit Long Sleeve Shirt for Men, Khaki, size M (requested B0HQ15T3PN)",
+      "baseline": 943.95,
+      "price": 539.0,
+      "drop_pct": 42.9
     },
     {
       "asin": "B0CLDM69TG",
@@ -827,6 +1002,27 @@
       "drop_pct": 40.0
     },
     {
+      "asin": "B0HJVYPTB1",
+      "name": "تي شيرت جيرسي مطبوع للرجال من مارسيليا من ال سي وايكيكي (LC WAIKIKI)",
+      "baseline": 598.5,
+      "price": 359.0,
+      "drop_pct": 40.0
+    },
+    {
+      "asin": "B0HKT2NGPX",
+      "name": "LC WAIKIKI crew-neck sweatshirt indigo",
+      "baseline": 1048.5,
+      "price": 629.0,
+      "drop_pct": 40.0
+    },
+    {
+      "asin": "B0HQ152QDB",
+      "name": "LC واكيكي جوارب تدريب للرجال عبوة من 5 قطع",
+      "baseline": 448.5,
+      "price": 269.0,
+      "drop_pct": 40.0
+    },
+    {
       "asin": "B0GL2TVGT9",
       "name": "شرابات بطول الكاحل سادة غير مرئية للنساء من ال سي وايكيكي، عبوة من 5 قطع",
       "baseline": 373.5,
@@ -841,10 +1037,24 @@
       "drop_pct": 40.0
     },
     {
+      "asin": "B0HJVZZPDP",
+      "name": "LC واكيكي تي شيرت رياضي مطبوع برقبة دائرية ضيقة للرجال من الجيرسيه (أبيض)",
+      "baseline": 523.5,
+      "price": 314.0,
+      "drop_pct": 40.0
+    },
+    {
       "asin": "B0HQ4HHWQ9",
       "name": "سترة تريكو مقلمة برقبة دائرية للرجال من LC WAIKIKI، طراز S7Aa91Z8-Rfh-1 (Navy)",
       "baseline": 1348.5,
       "price": 809.1,
+      "drop_pct": 40.0
+    },
+    {
+      "asin": "B0HQ4QTKKM",
+      "name": "LC WAIKIKI بودي برقبة دائرية للنساء W6Dc10Z8-Hld-1",
+      "baseline": 523.5,
+      "price": 314.0,
       "drop_pct": 40.0
     },
     {
@@ -916,6 +1126,13 @@
       "baseline": 598.5,
       "price": 366.45,
       "drop_pct": 38.8
+    },
+    {
+      "asin": "B0HT6TYKV9",
+      "name": "Skechers womens D'lites Play on Sneaker",
+      "baseline": 5283.24,
+      "price": 3265.0,
+      "drop_pct": 38.2
     },
     {
       "asin": "B07X9SGTVP",
@@ -1100,6 +1317,13 @@
       "drop_pct": 33.1
     },
     {
+      "asin": "B0HJWC49JY",
+      "name": "تي شيرت جيرسي مطبوع للرجال من ال سي وايكيكي",
+      "baseline": 534.0,
+      "price": 359.0,
+      "drop_pct": 32.8
+    },
+    {
       "asin": "B0BK9NYYMX",
       "name": "حذاء ريباوند V6 بتصميم برقبة منخفضة للبالغين من الجنسين من بوما",
       "baseline": 5906.55,
@@ -1219,10 +1443,500 @@
       "drop_pct": 30.3
     },
     {
+      "asin": "B0HQ1DDYFR",
+      "name": "قبعة صغيرة محبوكة للنساء W6BE94Z8-HUC-1 من ال سي وايكيكي",
+      "baseline": 449.0,
+      "price": 313.0,
+      "drop_pct": 30.3
+    },
+    {
+      "asin": "B0HJVXTX1D",
+      "name": "ال سي واكيكي تي شيرت رياضي برقبة دائرية ضيقة للرجال",
+      "baseline": 448.5,
+      "price": 313.0,
+      "drop_pct": 30.2
+    },
+    {
+      "asin": "B0HJSVB76F",
+      "name": "بلوزة بقصة واسعة من قماش سميك من ال سي وايكيكي /04",
+      "baseline": 598.5,
+      "price": 418.0,
+      "drop_pct": 30.2
+    },
+    {
+      "asin": "B0HKSW3SPJ",
+      "name": "تي شيرت جيرسي مطبوع للرجال من ال سي وايكيكي (بيج)",
+      "baseline": 598.5,
+      "price": 418.0,
+      "drop_pct": 30.2
+    },
+    {
+      "asin": "B0HQ483YBM",
+      "name": "LC واكيكي تيشرت جيرسيه برقبة دائرية ضيقة للرجال S7Sm40Z8-Yp2-1",
+      "baseline": 448.5,
+      "price": 313.0,
+      "drop_pct": 30.2
+    },
+    {
+      "asin": "B0HQ4LXFVH",
+      "name": "LC واكيكي جوارب تدريب للنساء W69899Z8-Fdu-2، عبوة من 10 قطع",
+      "baseline": 598.5,
+      "price": 418.0,
+      "drop_pct": 30.2
+    },
+    {
+      "asin": "B0HQ4D3MNC",
+      "name": "LC واكيكي تيشرت جيرسيه مطبوع برقبة دائرية ضيقة للرجال S7Rm25Z8-6P4-1",
+      "baseline": 598.5,
+      "price": 418.0,
+      "drop_pct": 30.2
+    },
+    {
+      "asin": "B0HFQ498HJ",
+      "name": "بنطلون بيجامة للرجال بقصّة عادية من ال سي وايكيكي",
+      "baseline": 898.5,
+      "price": 628.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HJT3MCDD",
+      "name": "سترة برقبة دائرية للرجال من ال سي وايكيكي",
+      "baseline": 823.5,
+      "price": 576.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HJT56JZD",
+      "name": "سويت شيرت مطبوع برقبة دائرية للرجال من ال سي وايكيكي",
+      "baseline": 1048.5,
+      "price": 733.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HKSSCRVZ",
+      "name": "بيجامة للأولاد مطبوعة من ال سي وايكيكي",
+      "baseline": 1048.5,
+      "price": 733.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HKT2BWQZ",
+      "name": "LC WAIKIKI men's printed sweatshirt crew neck Navy S",
+      "baseline": 1048.5,
+      "price": 733.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HKTH9213",
+      "name": "سترة للرجال برقبة دائرية من ال سي وايكيكي",
+      "baseline": 1048.5,
+      "price": 733.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HKTJT335",
+      "name": "قميص بولو للرجال S68691Z8-HGX من إل سي وايكيكي",
+      "baseline": 1648.5,
+      "price": 1153.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HKTK7LXT",
+      "name": "LC Waikiki women's sweatshirt brown L",
+      "baseline": 1498.5,
+      "price": 1048.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HKTLCNV2",
+      "name": "LC Waikiki Women's Thick Oversized Polo Collar Sweatshirt W67417Z8-DWP",
+      "baseline": 1498.5,
+      "price": 1048.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HKTQ79PC",
+      "name": "قميص بقصة عادية ومخطط من قماش اوكسفورد للرجال من ال سي وايكيكي",
+      "baseline": 1498.5,
+      "price": 1048.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HLFW58XL",
+      "name": "سترة كارديجان محبوكة للنساء برقبة دائرية من ال سي وايكيكي",
+      "baseline": 1348.5,
+      "price": 943.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ14DR9Z",
+      "name": "LC Waikiki Women's V-Neck Knitted Cardigan W67407Z8-1KQ",
+      "baseline": 1498.5,
+      "price": 1048.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ4D5781",
+      "name": "LC واكيكي سويت شيرت ناعم الملمس للنساء W6Eu58Z8-Cvv-1 مقاس كبير",
+      "baseline": 1198.5,
+      "price": 838.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ4F3S9S",
+      "name": "بنطلون رياضي بقصة عادية بجيب جانبي للرجال من ال سي وايكيكي، W54341Z8-Yrv-2",
+      "baseline": 1198.5,
+      "price": 838.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ4G5DNW",
+      "name": "LC واكيكي بنطلون جبردين بقصة عادية للرجال W68607Z8-Vjr-1",
+      "baseline": 1348.5,
+      "price": 943.0,
+      "drop_pct": 30.1
+    },
+    {
       "asin": "B07XFPNFGN",
       "name": "بلوفر تريكو كور طراز E7889AX بقصة مريحة ورقبة دائرية ضيقة وأكمام طويلة للنساء من ديفاكتو، (عبوة من 1",
       "baseline": 1114.17,
       "price": 779.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HJST5WL5",
+      "name": "ال سي وايكيكي - بنطلون بيجامة للرجال بخامة مثالية للمقاس العادي، كاروهات",
+      "baseline": 1048.5,
+      "price": 733.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HJSXFPKL",
+      "name": "ال سي وايكيكي - بنطلون جينز 710 بقصة فضفاضة للرجال",
+      "baseline": 1648.5,
+      "price": 1153.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HJT583NN",
+      "name": "بلوفر محبوك برقبة دائرية للرجال من ال سي وايكيكي",
+      "baseline": 1348.5,
+      "price": 943.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HJT7P2DN",
+      "name": "سويت شيرت سميك بغطاء رأس للرجال من ال سي وايكيكي",
+      "baseline": 1348.5,
+      "price": 943.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HKTDPBG1",
+      "name": "بنطلون رياضي بقصّة عادية للرجال من ال سي وايكيكي",
+      "baseline": 1198.5,
+      "price": 838.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HKTKG4QW",
+      "name": "بنطال رياضي (جوغر) للرجال بقصة عادية من ال سي وايكيكي",
+      "baseline": 1348.5,
+      "price": 943.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HKTLXHJW",
+      "name": "كنزة مطبوعة بياقة مرتفعة قصيرة للرجال من ال سي وايكيكي",
+      "baseline": 1648.5,
+      "price": 1153.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HKTSFTFQ",
+      "name": "LC واكيكي بنطلون منسوج مع حزام خصر مطاطي للنساء S6G826Z8-HRZ-1",
+      "baseline": 673.5,
+      "price": 471.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HLFRFYS6",
+      "name": "LC واكيكي توب كات مضلع برقبة على شكل حرف V للنساء",
+      "baseline": 523.5,
+      "price": 366.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ12DL6J",
+      "name": "LC WAIKIKI polo-collar knitwear sweater",
+      "baseline": 1648.5,
+      "price": 1153.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ16BJDB",
+      "name": "سويت شيرت نسائي مطبوع عليه لوس أنجلوس من ال سي وايكيكي",
+      "baseline": 1348.5,
+      "price": 943.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ182KHT",
+      "name": "LC واكيكي سويت شيرت سميك برقبة دائرية ضيقة للرجال",
+      "baseline": 1048.5,
+      "price": 733.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ1BGNLJ",
+      "name": "سويت شيرت بقصة واسعة بغطاء للرأس وسوستة للنساء من ال سي وايكيكي",
+      "baseline": 1648.5,
+      "price": 1153.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ1D8X7G",
+      "name": "LC واكيكي تي شيرت جيرسي برقبة دائرية ضيقة للرجال (أسود، 2XL)",
+      "baseline": 523.5,
+      "price": 366.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ1F8JWZ",
+      "name": "هودي للرجال بجيب كنغر من ال سي وايكيكي",
+      "baseline": 1348.5,
+      "price": 943.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ1QGNG8",
+      "name": "إل سي وايكيكي - هودي رجالي سميك مطبوع",
+      "baseline": 1498.5,
+      "price": 1048.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ492LLM",
+      "name": "سويت شيرت رجالي W67826Z8 من ال سي وايكيكي",
+      "baseline": 1048.5,
+      "price": 733.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ4C7X8T",
+      "name": "LC واكيكي سويت شيرت مطبوع برقبة مرتفعة للرجال W6Af73Z8-4C1-1",
+      "baseline": 1648.5,
+      "price": 1153.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ4F6N1F",
+      "name": "LC واكيكي سويت شيرت سميك برقبة مرتفعة للنساء W6Ij78Z8-F0B-1",
+      "baseline": 1498.5,
+      "price": 1048.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ4HYB4S",
+      "name": "LC واكيكي سويت شيرت سميك برقبة دائرية ضيقة للرجال W65203Z8-4T9-1",
+      "baseline": 1348.5,
+      "price": 943.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ4MMZP5",
+      "name": "LC واكيكي سويت شيرت سميك مطبوع برقبة دائرية ضيقة للرجال (LC Waikiki Men's Thick Printed Crew-Neck Sweatshirt)",
+      "baseline": 1048.5,
+      "price": 733.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ4PL6WX",
+      "name": "بنطلون جينز نسائي واسع الساق بجيوب من ال سي وايكيكي",
+      "baseline": 1648.5,
+      "price": 1153.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HFQB47J1",
+      "name": "LC WAIKIKI - تيشيرت رياضي رجالي بياقة بولو",
+      "baseline": 898.5,
+      "price": 628.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HFQDK9CZ",
+      "name": "بنطلون رياضي للرجال من ال سي وايكيكي بقصة عادية",
+      "baseline": 1198.5,
+      "price": 838.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HJSPWLQY",
+      "name": "كنزة برقبة دائرية ضيقة مصنوعة من قماش سميك للرجال من ال سي وايكيكي",
+      "baseline": 1048.5,
+      "price": 733.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HJSRVN6B",
+      "name": "LC WAIKIKI knitwear sweater black XXL",
+      "baseline": 1498.5,
+      "price": 1048.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HJSVLP69",
+      "name": "سويت شيرت مطبوع برقبة دائرية للرجال من ال سي وايكيكي",
+      "baseline": 1048.5,
+      "price": 733.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HJT6XLBM",
+      "name": "سروال رياضي بقصة مريحة للرجال من ال سي وايكيكي",
+      "baseline": 1348.5,
+      "price": 943.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HJT7CJ6L",
+      "name": "سويت شيرت مطبوع برقبة دائرية للرجال من ال سي وايكيكي",
+      "baseline": 1048.5,
+      "price": 733.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HKT2VYQY",
+      "name": "بودي نسائي من ال سي وايكيكي",
+      "baseline": 748.5,
+      "price": 523.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HKT4VLK2",
+      "name": "سترة للرجال برقبة دائرية ضيقة من ال سي وايكيكي",
+      "baseline": 1048.5,
+      "price": 733.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HKTGYZ21",
+      "name": "قميص بوبلين بقصة ضيقة سليم فت وأكمام طويلة للرجال من ال سي وايكيكي",
+      "baseline": 1498.5,
+      "price": 1048.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HKTMQWT1",
+      "name": "سترة كارديجان محبوكة للنساء برقبة دائرية من ال سي وايكيكي",
+      "baseline": 1498.5,
+      "price": 1048.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HLF81BDP",
+      "name": "بودي للنساء بياقة واسعة مائلة وثنيات مجمعة من ال سي وايكيكي",
+      "baseline": 748.5,
+      "price": 523.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HPZZF4K6",
+      "name": "سويت شيرت بمقاس فضفاض للنساء من ال سي وايكيكي، ملمس ناعم",
+      "baseline": 1198.5,
+      "price": 838.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ1371DF",
+      "name": "سترة سميكة مطبوعة بياقة دائرية للرجال من ال سي وايكيكي",
+      "baseline": 1048.5,
+      "price": 733.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ179S2K",
+      "name": "سترة مطرزة بقصة واسعة تشكيلة اكس-سايد للنساء من ال سي وايكيكي",
+      "baseline": 1648.5,
+      "price": 1153.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ19M1T7",
+      "name": "LC WAIKIKI sweatshirt black L",
+      "baseline": 1648.5,
+      "price": 1153.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ1FQ81P",
+      "name": "LC واكيكي سويت شيرت نسائي كبير الحجم مطبوع عليه سنوبي",
+      "baseline": 1648.5,
+      "price": 1153.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ1G8GRC",
+      "name": "ال سي وايكيكي سويت شيرت سميك برقبة دائرية ضيقة للرجال",
+      "baseline": 1048.5,
+      "price": 733.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ1GPGZS",
+      "name": "LC WAIKIKI men's mock-neck thick sweatshirt Anthracite 2XL",
+      "baseline": 1498.5,
+      "price": 1048.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ1HRW2G",
+      "name": "بلوزة سميكة بياقة عالية للرجال من ال سي وايكيكي",
+      "baseline": 1498.5,
+      "price": 1048.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ45C2B6",
+      "name": "LC Waikiki Men's Slim Fit Slim Fit 4 Stretch T-Shirt S61807Z8-Q6K-4",
+      "baseline": 523.5,
+      "price": 366.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ4DKBYR",
+      "name": "LC واكيكي سويت شيرت سميك مطرز للرجال W6O691Z8-Cvl-1",
+      "baseline": 1198.5,
+      "price": 838.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ4FYY2T",
+      "name": "LC واكيكي تونيك تريكو برقبة دائرية ضيقة للنساء W6H607Z8-Yfm-1",
+      "baseline": 1198.5,
+      "price": 838.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ4KXFQV",
+      "name": "LC واكيكي بنطلون رياضي ناعم الملمس للنساء W6Gd11Z8-Cvl-1",
+      "baseline": 1348.5,
+      "price": 943.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ4N4VWT",
+      "name": "LC واكيكي بنطلون رياضي اكس سايد بقصة عادية للرجال W54341Z8-Yrv-1",
+      "baseline": 1198.5,
+      "price": 838.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ4QP68L",
+      "name": "LC واكيكي هودي سميك مقاس كبير للنساء W6En21Z8-Vdl-1",
+      "baseline": 1648.5,
+      "price": 1153.0,
       "drop_pct": 30.1
     },
     {
@@ -1233,6 +1947,97 @@
       "drop_pct": 30.1
     },
     {
+      "asin": "B0HFQ86MTK",
+      "name": "بلوزة رياضية بدون أكمام بغطاء للرأس للرجال من ال سي وايكيكي",
+      "baseline": 673.5,
+      "price": 471.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HFQGPTZB",
+      "name": "بنطلون رياضي للرجال من ال سي وايكيكي",
+      "baseline": 1048.5,
+      "price": 733.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HJSRGBNK",
+      "name": "سويت شيرت للرجال من ال سي وايكيكي، كاكي",
+      "baseline": 1348.5,
+      "price": 943.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HJT5CLP4",
+      "name": "ال سي وايكيكي - سويت شيرت برقبة دائرية للرجال",
+      "baseline": 898.5,
+      "price": 628.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HJT6Y77Y",
+      "name": "LC واكيكي سويت شيرت سميك برقبة دائرية ضيقة للرجال",
+      "baseline": 1048.5,
+      "price": 733.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HJT7L6TP",
+      "name": "سويت شيرت مطبوع برقبة دائرية للرجال من ال سي وايكيكي (LC WAIKIKI)",
+      "baseline": 1048.5,
+      "price": 733.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HJTHQ4DS",
+      "name": "LC WAIKIKI printed sweatshirt Khaki",
+      "baseline": 1048.5,
+      "price": 733.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HKSXS25Q",
+      "name": "سترة للرجال برقبة دائرية ضيقة من ال سي وايكيكي",
+      "baseline": 1048.5,
+      "price": 733.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HKT7TYV4",
+      "name": "ال سي وايكيكي - سويت شيرت للرجال برقبة دائرية",
+      "baseline": 1348.5,
+      "price": 943.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HKTB8NRB",
+      "name": "قميص بوبلين بقصة ضيقة سليم فت وأكمام طويلة للرجال من ال سي وايكيكي",
+      "baseline": 1498.5,
+      "price": 1048.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HLFMFQH2",
+      "name": "LC WAIKIKI men's comfortable-fit sweatpants, black, size L",
+      "baseline": 1348.5,
+      "price": 943.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ18KX75",
+      "name": "سويت شيرت سميك بسحاب للنساء من LC WAIKIKI",
+      "baseline": 1648.5,
+      "price": 1153.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ1FB1L7",
+      "name": "LC WAIKIKI thick polo-collar sweatshirt",
+      "baseline": 1498.5,
+      "price": 1048.0,
+      "drop_pct": 30.1
+    },
+    {
       "asin": "B0HQ1GFZFC",
       "name": "LC Waikiki women's embroidered-logo gabardine baseball cap red",
       "baseline": 599.0,
@@ -1240,10 +2045,66 @@
       "drop_pct": 30.1
     },
     {
+      "asin": "B0HQ1JFDBH",
+      "name": "تونيك تريكو بنقشة نجوم وياقة دائرية للنساء من ال سي وايكيكي",
+      "baseline": 1498.5,
+      "price": 1048.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ48WTQX",
+      "name": "LC WAIKIKI printed hoodie W6He76Z8-J4D-1",
+      "baseline": 1648.5,
+      "price": 1153.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ4FD7K5",
+      "name": "LC واكيكي سويت شيرت مطبوع بملمس ناعم للنساء W6Eu63Z8-3Yc-1",
+      "baseline": 1198.5,
+      "price": 838.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ4J9XGY",
+      "name": "LC WAIKIKI women's long printed oversized sweatshirt W5I870Z8",
+      "baseline": 1048.5,
+      "price": 733.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ4NTXFS",
+      "name": "LC واكيكي سويت شيرت برقبة مرتفعة للرجال W67934Z8-Dwp-1",
+      "baseline": 1348.5,
+      "price": 943.0,
+      "drop_pct": 30.1
+    },
+    {
+      "asin": "B0HQ4WTF4F",
+      "name": "LC واكيكي بنطلون رياضي بقصة عادية للرجال W68813Z8-Cvl-1",
+      "baseline": 1198.5,
+      "price": 838.0,
+      "drop_pct": 30.1
+    },
+    {
       "asin": "B0G4WZ66SC",
       "name": "LC WAIKIKI printed sleeve hoodie men Ecru M",
       "baseline": 1498.5,
       "price": 1048.95,
+      "drop_pct": 30.0
+    },
+    {
+      "asin": "B0HKTNQBP3",
+      "name": "كنزة مطبوعة بياقة مرتفعة قصيرة للرجال من ال سي وايكيكي",
+      "baseline": 2248.5,
+      "price": 1573.0,
+      "drop_pct": 30.0
+    },
+    {
+      "asin": "B0HQ16X2YH",
+      "name": "LC Waikiki women's straight-cut high-waist jeans",
+      "baseline": 1948.5,
+      "price": 1363.0,
       "drop_pct": 30.0
     },
     {
@@ -1286,6 +2147,13 @@
       "name": "سترة تريكو نسائية برقبة دائرية من إل سي وايكيكي",
       "baseline": 1498.5,
       "price": 1048.95,
+      "drop_pct": 30.0
+    },
+    {
+      "asin": "B0HKTQHQBF",
+      "name": "بنطال رياضي (جوغر) للرجال بقصة عادية من ال سي وايكيكي",
+      "baseline": 1948.5,
+      "price": 1363.0,
       "drop_pct": 30.0
     },
     {
@@ -1343,6 +2211,13 @@
       "baseline": 1498.5,
       "price": 1048.95,
       "drop_pct": 30.0
+    },
+    {
+      "asin": "B0HQ4G371N",
+      "name": "LC واكيكي سويت شيرت بولو بياقة للرجال W64674Z8-Zzf-1",
+      "baseline": 1948.5,
+      "price": 1363.0,
+      "drop_pct": 30.0
     }
   ],
   "gate_flips_7d": 0,
@@ -1371,15 +2246,13 @@
     }
   },
   "rescue": {
-    "at": "2026-12-05T10:59:50.560816+00:00",
-    "attempted": 638,
-    "recovered": 0,
-    "recovered_priced": 0,
-    "light_attempted": 51,
+    "at": "2026-12-05T12:32:01.046782+00:00",
+    "attempted": 718,
+    "recovered": 421,
+    "recovered_priced": 414,
+    "light_attempted": 52,
     "light_recovered": 0,
-    "chronic_blocked": 65,
-    "still_blocked_reasons": {
-      "short_page": 482
-    }
+    "chronic_blocked": 81,
+    "still_blocked_reasons": {}
   }
 }
