@@ -2,8 +2,11 @@ name: monitor
 
 on:
   schedule:
-    - cron: "23 0,3,6,9,12,15,18,21 * * *"
-    - cron: "53 1,4,7,10,13,16,19,22 * * *"
+    # Hourly from 2026-12-05 ~23:41 (Amro's suggestion, manager msgs
+    # 2550/2553; Muse's opinion: no overlap — full workflow ~22 min vs
+    # 60 min cadence; GitHub minutes free — repo is public; gain ~15 min
+    # avg / 30 max on the scan leg. Was 2 crons = 16 runs/day (~90 min).
+    - cron: "23 * * * *"
   workflow_dispatch:
 
 permissions:
