@@ -80,7 +80,7 @@ GOLDEN = {
     "B0DTG93673": "no_price",
     "B0DPRBBRQL": "priced",   # was no_price — back in stock @ 39,950.00, main buy box NEW, live-verified 2026-12-04 ~22:19 EET
     "B0BFF9KDL1": "priced",   # was no_price — back in stock @ 9,500.00 LTD offer, live-verified 2026-12-04
-    "B0CG26X7SX": "priced",   # control
+    "B0CG26X7SX": "priced",   # control — drawer-only (buy box empty); price via verify-cycle drawer fallback, first-offer rule (fixed 2026-12-06)
 }
 
 # Gate auto-flip (manager order, msg 2048, 2026-12-04): a no_price product
@@ -339,7 +339,7 @@ def _flip_golden_expectation(asin, price, run1, run2):
 def run_gate():
     print("golden gate: fetching 6 pages")
     failures = 0
-    shape_change = False
+    drawer_only = False
     run_id = _gate_run_id()
     watch = _load_gate_watch()
     pending = watch.setdefault("pending", {})  # asin -> {price, run_id, at}
@@ -407,20 +407,27 @@ def run_gate():
             line += "  (control blocked — not evaluated)"
         elif expected == "priced" and got["status"] != "priced":
             if asin == "B0CG26X7SX" and got["status"] == "no_price":
-                # Manager msg 2541 (2026-12-05): the control's offer moved
-                # into the drawer (single NEW offer, buy box empty) — a
-                # page-shape change, not an extraction failure. Mark it and
-                # do not stop the round; a drawer-price fallback comes later.
-                line += "  <-- PAGE-SHAPE CHANGE (drawer-only offer) — not counted"
-                shape_change = True
+                # Drawer-only control (manager msgs 2541/2568/2572/2574):
+                # the control's offer lives in the drawer (buy box empty),
+                # and the drawer is NOT in static HTML (proven 2026-12-05)
+                # so this static gate can never read its price. Under the
+                # FIXED first-offer rule («مثبّتة», live re-check 2026-12-06
+                # ~00:43 EET: drawer 3,549.95 = 3,549.95 MATCH) the
+                # drawer-only state is EXPECTED, not a failure or a shape
+                # change — the price comes from the verify cycle's browser
+                # drawer fallback (step 4.5, first-offer rule). Mark it and
+                # do not stop the round.
+                line += ("  <-- DRAWER-ONLY (expected under fixed first-offer "
+                         "rule; price via verify-cycle drawer fallback) — not counted")
+                drawer_only = True
             else:
                 line += "  <-- CONTROL NOT PRICED — GATE FAIL"
                 failures += 1
         print(line)
     if watch_dirty:
         _save_gate_watch(watch)
-    if shape_change:
-        print("gate: control page-shape change noted (B0CG26X7SX) — round proceeds")
+    if drawer_only:
+        print("gate: control drawer-only noted (B0CG26X7SX) — price via verify-cycle drawer fallback — round proceeds")
     if failures:
         print(f"gate: FAIL ({failures})")
         return 1
