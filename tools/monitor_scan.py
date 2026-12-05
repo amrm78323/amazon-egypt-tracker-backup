@@ -187,6 +187,9 @@ def classify(html, status_code, final_url, asin):
 
 
 PROXY_URL = os.environ.get("MONITOR_PROXY_URL") or None
+PROXY_FIRST = False  # set by --proxy-first: spare-IP proxy first, direct
+# fallback. Used by the split-run second half (manager msg 2360,
+# 2026-12-05): half 2 goes through the spare-egress proxy first.
 _tls = threading.local()
 
 
@@ -216,14 +219,17 @@ def _fetch(url, use_proxy):
 
 
 def fetch_one(asin):
-    """Direct first; if blocked and our private proxy is configured
-    (MONITOR_PROXY_URL — the spare-egress proxy on sourcing-vps, reached
-    through an SSH tunnel), retry through it. Route is recorded."""
+    """Route order: direct first, proxy retry — unless PROXY_FIRST is set
+    (split-run second half), when the spare-egress proxy goes first and
+    direct is the fallback. MONITOR_PROXY_URL is the spare-egress proxy
+    on sourcing-vps, reached through an SSH tunnel. Route is recorded.
+    (Manager msg 2360, 2026-12-05: split run, second half via spare-IP.)"""
     url = f"https://www.amazon.eg/dp/{asin}"
     last = {"status": "blocked", "price": None}
-    for use_proxy in (False, True):
+    order = (True, False) if PROXY_FIRST else (False, True)
+    for use_proxy in order:
         if use_proxy and not PROXY_URL:
-            break
+            continue  # no proxy configured: fall through to direct
         for _ in range(2):
             try:
                 html, code, final = _fetch(url, use_proxy)
@@ -525,9 +531,14 @@ def main():
     ap.add_argument("--shard", type=int, default=None)
     ap.add_argument("--of", type=int, default=None)
     ap.add_argument("--partial-out", default=None)
+    ap.add_argument("--proxy-first", action="store_true",
+                    help="spare-IP proxy first, direct fallback "
+                    "(split-run second half, manager msg 2360)")
     ap.add_argument("--merge", default=None,
                     help="directory of shard partials to merge")
     args = ap.parse_args()
+    global PROXY_FIRST
+    PROXY_FIRST = args.proxy_first
     if args.gate:
         return run_gate()
     if args.merge:

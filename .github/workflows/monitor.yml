@@ -38,14 +38,21 @@ jobs:
             git push || echo "gate-watch push failed (record retries next run)"
           fi
 
-  scan:
+  # SPLIT RUN (manager msg 2360, 2026-12-05 — standing rule, from the
+  # 13:42:52Z round at 38.5% blocked): the scan runs in TWO halves with a
+  # 10-minute calm-down between them. Half 1 (shards 0,1) scans as before
+  # (direct first, spare-IP proxy retry). Half 2 (shards 2,3) goes through
+  # the spare-IP proxy FIRST (--proxy-first), direct fallback. If half 1's
+  # blocked rate is still above ~35%, half 2 is SKIPPED and the rescue
+  # picks the round up in the evening instead of a wasted second half.
+  scan-half1:
     needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0, 1]
     steps:
       - uses: actions/checkout@v4
 
@@ -97,8 +104,104 @@ jobs:
           path: partial-${{ matrix.shard }}.json
           retention-days: 7
 
+  gate-half2:
+    needs: scan-half1
+    runs-on: ubuntu-latest
+    outputs:
+      run_half2: ${{ steps.decide.outputs.run_half2 }}
+      half1_blocked_rate: ${{ steps.decide.outputs.half1_blocked_rate }}
+    steps:
+      - name: Download half-1 partials
+        uses: actions/download-artifact@v4
+        with:
+          pattern: partial-*
+          path: partials
+          merge-multiple: true
+
+      - id: decide
+        run: |
+          python3 - <<'PY'
+          import glob, json, os
+          total = blocked = 0
+          for path in glob.glob('partials/*.json'):
+              part = json.load(open(path))
+              for r in part['results'].values():
+                  total += 1
+                  if r.get('status') == 'blocked':
+                      blocked += 1
+          rate = blocked / max(total, 1)
+          print(f'half1: blocked {blocked}/{total} = {rate:.1%}')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f"run_half2={'false' if rate > 0.35 else 'true'}\n")
+              f.write(f"half1_blocked_rate={rate:.3f}\n")
+          PY
+
+  scan-half2:
+    needs: gate-half2
+    if: needs.gate-half2.outputs.run_half2 == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [2, 3]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install fetcher
+        run: pip install "curl_cffi==0.17.0"
+
+      - name: Calm down 10 minutes before half 2
+        run: sleep 600
+
+      - name: Open private proxy tunnel (optional — spare egress on sourcing-vps)
+        env:
+          MONITOR_SSH_KEY: ${{ secrets.MONITOR_SSH_KEY }}
+          MONITOR_PROXY_URL: ${{ secrets.MONITOR_PROXY_URL }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$MONITOR_SSH_KEY" > ~/.ssh/monitor_key
+          chmod 600 ~/.ssh/monitor_key
+          if ! ssh-keygen -y -f ~/.ssh/monitor_key > /dev/null 2>&1; then
+            echo "proxy unavailable — SSH key secret invalid"
+            exit 0
+          fi
+          if ssh -i ~/.ssh/monitor_key -o StrictHostKeyChecking=accept-new \
+                 -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
+                 -f -N -L 18888:127.0.0.1:18888 ghproxy@81.208.190.81; then
+            for i in $(seq 1 8); do
+              if curl -s --max-time 8 -x "$MONITOR_PROXY_URL" https://www.amazon.eg/ -o /dev/null; then
+                echo "MONITOR_PROXY_URL=$MONITOR_PROXY_URL" >> "$GITHUB_ENV"
+                echo "proxy tunnel up (egress via spare IP)"
+                exit 0
+              fi
+              sleep 2
+            done
+          fi
+          echo "proxy unavailable — this shard scans direct only"
+
+      - name: Monitor scan shard (spare-IP proxy first)
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: >
+          python3 tools/monitor_scan.py --proxy-first
+          --shard ${{ matrix.shard }} --of 4
+          --partial-out partial-${{ matrix.shard }}.json
+
+      - name: Upload shard partial
+        uses: actions/upload-artifact@v4
+        with:
+          name: partial-${{ matrix.shard }}
+          path: partial-${{ matrix.shard }}.json
+          retention-days: 7
+
   merge:
-    needs: scan
+    needs: [scan-half1, gate-half2, scan-half2]
+    if: ${{ always() && needs.scan-half1.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -120,6 +223,37 @@ jobs:
       - name: Merge partials into monitor status
         run: python3 tools/monitor_scan.py --merge partials --results monitor-results.json
 
+      - name: Record split outcome in monitor status
+        env:
+          RUN_HALF2: ${{ needs.gate-half2.outputs.run_half2 }}
+          HALF1_BLOCKED_RATE: ${{ needs.gate-half2.outputs.half1_blocked_rate }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          p = 'meta/monitor-status.json'
+          d = json.load(open(p))
+          half2 = os.environ.get('RUN_HALF2')
+          if half2 == 'true':
+              print('split: both halves ran')
+          elif half2 == 'false':
+              d['split'] = {
+                  'half2': 'skipped',
+                  'reason': 'first-half blocked rate above ~35% (manager msg 2360)',
+                  'half1_blocked_rate': float(os.environ.get('HALF1_BLOCKED_RATE') or 0),
+                  'note': 'second half skipped; rescue picks the round up in the evening',
+              }
+              json.dump(d, open(p, 'w'), indent=2, ensure_ascii=False)
+              print('split: half 2 skipped, recorded in monitor status')
+          else:
+              d['split'] = {
+                  'half2': 'not-run',
+                  'reason': 'gate-half2 did not report (gate job failed?); only half 1 partials merged',
+                  'note': 'second half did not run; rescue picks the round up in the evening',
+              }
+              json.dump(d, open(p, 'w'), indent=2, ensure_ascii=False)
+              print('split: half 2 did not run (gate issue), recorded in monitor status')
+          PY
+
       - name: Upload full results as artifact
         uses: actions/upload-artifact@v4
         with:
@@ -128,6 +262,8 @@ jobs:
           retention-days: 30
 
       - name: Commit monitor status
+        env:
+          RUN_HALF2: ${{ needs.gate-half2.outputs.run_half2 }}
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
@@ -136,6 +272,12 @@ jobs:
             echo "monitor status unchanged"
             exit 0
           fi
-          git commit -m "monitor scan [skip ci]"
+          if [ "$RUN_HALF2" = "false" ]; then
+            git commit -m "monitor scan half 1 only — half 2 skipped, first-half blocked >35% [skip ci]"
+          elif [ "$RUN_HALF2" = "true" ]; then
+            git commit -m "monitor scan [skip ci]"
+          else
+            git commit -m "monitor scan half 1 only — half 2 did not run (gate issue) [skip ci]"
+          fi
           git pull --rebase --autostash origin main
           git push
