@@ -37,6 +37,16 @@ DROP_THRESHOLD = 0.30
 WORKERS = 12
 TIMEOUT = 30
 
+# Warm-up pages (manager msg 2242 — TRIAL for one monitor round):
+# the persistently blocked core is 94% B0H clothing (LC Waikiki), so
+# each worker session warms on 2-3 pages of that same type before the
+# real scan, instead of warming implicitly on the first real pages.
+# Baseline for the trial comparison: run 08:43:29Z — no_price 55/4737
+# (1.2%), light_pages 0. If the next run's no_price rate does not
+# drop, revert this list. The three ASINs were priced identically in
+# both previous runs (stable, load fine).
+WARMUP_ASINS = ["B0HFPJYFJ7", "B0HFQDXV3P", "B0HFQKH5B3"]
+
 BLOCK_MARKERS = (
     "Robot Check",
     "validateCaptcha",
@@ -182,11 +192,18 @@ _tls = threading.local()
 
 def _session():
     """One warm curl_cffi session per worker thread (session reuse —
-    cold one-shot sessions draw far more blocks)."""
+    cold one-shot sessions draw far more blocks). Warms on the
+    WARMUP_ASINS pages first (manager msg 2242 trial)."""
     s = getattr(_tls, "session", None)
     if s is None:
         s = creq.Session()
         _tls.session = s
+        for asin in WARMUP_ASINS:
+            try:
+                s.get(f"https://www.amazon.eg/dp/{asin}",
+                      impersonate="chrome", timeout=TIMEOUT)
+            except Exception:
+                pass
     return s
 
 
