@@ -265,6 +265,10 @@ jobs:
           merge-multiple: true
 
       - name: Merge partials into monitor status
+        env:
+          # The previous status is committed encrypted (ENC1); the merge
+          # reads its rescue block through the decrypt fallback.
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: python3 tools/monitor_scan.py --merge partials --results monitor-results.json
 
       - name: Record split outcome in monitor status
@@ -324,10 +328,15 @@ jobs:
       - name: Commit monitor status
         env:
           RUN_HALF2: ${{ needs.gate-half2.outputs.run_half2 }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add meta/monitor-status.json
+          # The status is committed encrypted only (ENC1 — Meso's order,
+          # 2026-12-06); the plaintext stays a working-tree file.
+          python3 -c "import sys; sys.path.insert(0, 'tools'); import enc1; enc1.encrypt_file('meta/monitor-status.json', 'meta/monitor-status.json.enc')"
+          git add meta/monitor-status.json.enc
+          git rm --cached --ignore-unmatch meta/monitor-status.json
           if git diff --cached --quiet; then
             echo "monitor status unchanged"
             exit 0

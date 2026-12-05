@@ -502,9 +502,19 @@ def _write_outputs(status, full, results_path):
     # scan must not wipe it before the next rescue cycle runs.
     if "rescue" not in status:
         old_path = os.path.join(ROOT, "meta", "monitor-status.json")
+        old = None
         try:
             old = json.load(open(old_path))
-            if old.get("rescue"):
+        except Exception:
+            # The status is encrypted at rest since 2026-12-06 (Meso's
+            # order): a fresh checkout carries only the ENC1 copy.
+            try:
+                with open(old_path + ".enc", "rb") as ef:
+                    old = json.loads(decrypt_bytes(ef.read()))
+            except Exception:
+                old = None
+        try:
+            if old and old.get("rescue"):
                 status["rescue"] = old["rescue"]
         except Exception:
             pass

@@ -1,0 +1,4 @@
+# The monitor status is committed encrypted only (meta/monitor-status.json.enc,
+# ENC1 — Meso's order, 2026-12-06). The plaintext file is a working-tree
+# copy produced and consumed locally by the scan/rescue/verify tooling.
+meta/monitor-status.json
