@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T04:50:15.373601+00:00",
+  "generated_at": "2026-12-06T05:50:13.245252+00:00",
   "files": [
     {
       "name": "newlist-verified.txt",
@@ -23,8 +23,8 @@
     },
     {
       "name": "newlist-state.json",
-      "size": 298341,
-      "sha256": "43475b63c8116de58ce5fd8798c7a7628666d6a781889542a8c2dfe30350ff6f"
+      "size": 302649,
+      "sha256": "ebb42d0775b78463a7bb0953e162bef0792b3c04a3dcca5ee0dbd93538830266"
     },
     {
       "name": "newlist-price-only.txt",
@@ -68,8 +68,8 @@
     },
     {
       "name": "deals-scan-state.json",
-      "size": 70952,
-      "sha256": "243bfdb64565243dfba89919187d951b2348c869ffaa3638895c1e6ce97e14f9"
+      "size": 71080,
+      "sha256": "f3cef16d5f2dc607ee9551a140bbea44d6a10e42673033af9d0fba674983fbb7"
     }
   ]
 }
