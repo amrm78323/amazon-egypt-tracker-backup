@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-06T02:50:13.323340+00:00",
+  "generated_at": "2026-12-06T03:50:17.422351+00:00",
   "files": [
     {
       "name": "newlist-verified.txt",
-      "size": 1057459,
-      "sha256": "f7b000636a0bec60d7d2f440ce3d3fc6d878dccb03531052814f62f0c73391a8"
+      "size": 1057820,
+      "sha256": "caeeef2bd8d424b96bd7a37242361854ab087ad60c82b18a70028765b5edb56d"
     },
     {
       "name": "newlist-rejected.txt",
-      "size": 392528,
-      "sha256": "cd6d533e5c93d800bca97ba61894b60953b7f272451848db43eca14f75423c04"
+      "size": 394326,
+      "sha256": "673f6b156a918c7e376f93ea059325f5020e123da7b797384c3dd537340ebe63"
     },
     {
       "name": "newlist-candidates.txt",
@@ -23,8 +23,8 @@
     },
     {
       "name": "newlist-state.json",
-      "size": 291321,
-      "sha256": "85c1c26633325f4a8ef422379980dda51dac972a3a8fb1d1265956bca53cb9ae"
+      "size": 294208,
+      "sha256": "f3dfc651a2ec908c84e277db70584ec962935c8cce8ff4bc0c49dad217ffe039"
     },
     {
       "name": "newlist-price-only.txt",
@@ -68,8 +68,8 @@
     },
     {
       "name": "deals-scan-state.json",
-      "size": 70199,
-      "sha256": "5eaa73ee3da187e06ed62d7100232533d55dc1b07f98b8215ac117491090a057"
+      "size": 70643,
+      "sha256": "92375d3a8272a595072984d3f6d5b3daf60efdf37f3e20393b92615c4e3ffafc"
     }
   ]
 }
