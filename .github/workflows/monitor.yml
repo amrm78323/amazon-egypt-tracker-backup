@@ -43,7 +43,10 @@ jobs:
 
   # SPLIT RUN (manager msg 2360, 2026-12-05 — standing rule, from the
   # 13:42:52Z round at 38.5% blocked): the scan runs in TWO halves with a
-  # 10-minute calm-down between them. Half 1 (shards 0,1) scans as before
+  # 10-minute calm-down between them (15 minutes in noon rounds — the
+  # 10:23 UTC run — manager msg 2820 trial, 2026-12-06: if the second-half
+  # block rate drops, 15 minutes is fixed for noon). Half 1 (shards 0,1)
+  # scans as before
   # (direct first, spare-IP proxy retry). Half 2 (shards 2,3) takes the
   # route that was LESS blocked in half 1 — the gate-half2 job decides
   # from half 1's blocked_direct vs blocked_proxy (manager msgs 2424/2427
@@ -211,8 +214,15 @@ jobs:
       - name: Install fetcher
         run: pip install "curl_cffi==0.17.0"
 
-      - name: Calm down 10 minutes before half 2
-        run: sleep 600
+      - name: Calm down before half 2 (15 min at noon, 10 min otherwise)
+        run: |
+          HOUR=$(date -u +%H)
+          if [ "$HOUR" = "10" ]; then
+            echo "noon round (10:xx UTC) — 15-minute calm (manager msg 2820 trial)"
+            sleep 900
+          else
+            sleep 600
+          fi
 
       - name: Open private proxy tunnel (optional — spare egress on sourcing-vps)
         env:
