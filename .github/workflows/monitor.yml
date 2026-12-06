@@ -407,5 +407,15 @@ jobs:
           else
             git commit -m "monitor scan half 1 only — half 2 did not run (gate issue) [skip ci]"
           fi
-          git pull --rebase --autostash origin main
+          git pull --rebase --autostash origin main || {
+            # Binary conflict on the regenerated encrypted status
+            # (manager msg 3130, verified clean merge 2026-12-07):
+            # take the remote copy of meta/monitor-status.json.enc ONLY
+            # and continue — the file is regenerated fresh each round.
+            if [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
+              git checkout --theirs -- meta/monitor-status.json.enc
+              git add meta/monitor-status.json.enc
+              GIT_EDITOR=true git rebase --continue || git rebase --skip
+            fi
+          }
           git push
