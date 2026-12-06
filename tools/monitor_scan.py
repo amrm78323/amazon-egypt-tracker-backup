@@ -116,7 +116,12 @@ def parse_price(raw):
         val = float(m.group(1).replace(",", ""))
     except ValueError:
         return None
-    return val if 100 <= val <= 200_000 else None
+    # Floor was 100 (2026-12-06): it silently dropped every buy-box price
+    # under 100 EGP — 42 verified items (manager msg 2744 investigation;
+    # B091CZJK32 EGP92.85 present in corePrice_feature_div, classified
+    # no_price). Golden-tested 2026-12-06 (6/6 identical, 5/5 priced
+    # sample identical) before this change.
+    return val if 1 <= val <= 200_000 else None
 
 
 def _price_in_slice(html):
