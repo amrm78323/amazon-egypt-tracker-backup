@@ -187,6 +187,25 @@ jobs:
                             f'{"proxy-first" if proxy_first == "true" else "direct-first"}')
               except Exception as e:
                   print(f'invert flag unreadable ({e}) — gate decision stands')
+          # One-round direct experiment (manager msg 2840, 2026-12-06):
+          # if meta/gate-half2-direct.json names this UTC hour, force
+          # half 2 direct-first for this run only — diagnostic: does a
+          # direct-heavy half 2 lower the blocked ratio when blocking is
+          # proxy-concentrated (1879 vs 597, ratio 3.1)? The flag
+          # self-expires by hour, so a forgotten flag cannot affect
+          # later runs. A forced direct overrides the invert flag above.
+          direct_path = 'meta/gate-half2-direct.json'
+          if os.path.exists(direct_path):
+              try:
+                  dflag = json.load(open(direct_path))
+                  hour = datetime.datetime.now(
+                      datetime.timezone.utc).strftime('%Y-%m-%dT%H')
+                  if dflag.get('direct_for_utc_hour') == hour:
+                      proxy_first = 'false'
+                      print(f'half2 route FORCED direct-first for one-round '
+                            f'experiment (flag {hour})')
+              except Exception as e:
+                  print(f'direct flag unreadable ({e}) — gate decision stands')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               f.write(f"run_half2={'false' if rate > 0.35 else 'true'}\n")
               f.write(f"half1_blocked_rate={rate:.3f}\n")

@@ -1,0 +1,1 @@
+{"direct_for_utc_hour":"2026-12-06T10","note":"Self-expires by hour — a run outside 2026-12-06T10 UTC ignores this flag.","purpose":"One-round trial: force half 2 direct-first when blocking is proxy-concentrated (1879 proxy vs 597 direct, ratio 3.1). Revert if the blocked ratio does not drop.","source":"manager msg 2840, 2026-12-06"}
