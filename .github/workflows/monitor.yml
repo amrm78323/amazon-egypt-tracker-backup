@@ -2,11 +2,16 @@ name: monitor
 
 on:
   schedule:
-    # Hourly from 2026-12-05 ~23:41 (Amro's suggestion, manager msgs
-    # 2550/2553; Muse's opinion: no overlap — full workflow ~22 min vs
-    # 60 min cadence; GitHub minutes free — repo is public; gain ~15 min
-    # avg / 30 max on the scan leg. Was 2 crons = 16 runs/day (~90 min).
-    - cron: "23 * * * *"
+    # 1.5-hour cadence (REVERTED 2026-12-06 ~23:45 EET — 24h hourly
+    # comparison, manager msgs 2550/2553/2556/2565/2570/2572: post-rescue
+    # blocked avg 10.70% over 16 hourly runs vs 1.5h baseline 5.18%,
+    # 13 of 16 runs above baseline, priced avg 4,340 vs 4,469 — hourly
+    # clearly worse, so back to the 1.5h two-cron setup, 16 runs/day).
+    # Hourly ran 2026-12-05 ~23:41 to 2026-12-06 ~23:45 EET, cron
+    # "23 * * * *". Changing the cron expression itself re-registers
+    # the schedule (a comment-only touch does not — manager msg 3046).
+    - cron: "23 0,3,6,9,12,15,18,21 * * *"
+    - cron: "53 1,4,7,10,13,16,19,22 * * *"
   workflow_dispatch:
 
 concurrency:
