@@ -76,10 +76,10 @@ CONTAINERS = (
 
 GOLDEN = {
     "B08Y8VMLYL": "no_price",
-    "B085JVRCW2": "priced",   # was no_price — back in stock @ 9,500.00 LTD offer, live-verified 2026-12-04
+    "B01MSZQ37V": "priced",   # LEGO Classic 11044 @ 2,627.27, live-verified 2026-12-06 (replaces B085JVRCW2 — buy box closed again, single offer 17,150)
     "B0DTG93673": "no_price",
     "B0DPRBBRQL": "priced",   # was no_price — back in stock @ 39,950.00, main buy box NEW, live-verified 2026-12-04 ~22:19 EET
-    "B0BFF9KDL1": "priced",   # was no_price — back in stock @ 9,500.00 LTD offer, live-verified 2026-12-04
+    "B07MVV66DH": "priced",   # Garnier Fast Bright face wash 100ml @ 104.50, live-verified 2026-12-06 (replaces B0BFF9KDL1 — same reason)
     "B0CG26X7SX": "priced",   # control — drawer-only (buy box empty); price via verify-cycle drawer fallback, first-offer rule (fixed 2026-12-06)
 }
 
