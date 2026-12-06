@@ -132,10 +132,12 @@ jobs:
           path: partials
           merge-multiple: true
 
+      - uses: actions/checkout@v4
+
       - id: decide
         run: |
           python3 - <<'PY'
-          import glob, json, os
+          import datetime, glob, json, os
           total = blocked = 0
           blocked_direct = blocked_proxy = 0
           for path in glob.glob('partials/*.json'):
@@ -163,6 +165,25 @@ jobs:
           # half 2 proxy first; equal -> proxy first (standing default).
           proxy_first = 'true' if blocked_direct >= blocked_proxy else 'false'
           print(f'half2 route: {"proxy-first" if proxy_first == "true" else "direct-first"}')
+          # One-round inversion experiment (manager msg 2678, 2026-12-06):
+          # if meta/gate-half2-invert.json names this UTC hour, flip half
+          # 2's route for this run only — diagnostic: does the ORDER, not
+          # the route, drive the blocking? The flag self-expires by hour,
+          # so a forgotten flag cannot affect later runs.
+          flag_path = 'meta/gate-half2-invert.json'
+          if os.path.exists(flag_path):
+              try:
+                  flag = json.load(open(flag_path))
+                  hour = datetime.datetime.now(
+                      datetime.timezone.utc).strftime('%Y-%m-%dT%H')
+                  if flag.get('invert_for_utc_hour') == hour:
+                      proxy_first = ('false' if proxy_first == 'true'
+                                     else 'true')
+                      print(f'half2 route INVERTED for one-round experiment '
+                            f'(flag {hour}): '
+                            f'{"proxy-first" if proxy_first == "true" else "direct-first"}')
+              except Exception as e:
+                  print(f'invert flag unreadable ({e}) — gate decision stands')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               f.write(f"run_half2={'false' if rate > 0.35 else 'true'}\n")
               f.write(f"half1_blocked_rate={rate:.3f}\n")
