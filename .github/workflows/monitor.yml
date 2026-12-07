@@ -137,14 +137,14 @@ jobs:
       half1_blocked_direct: ${{ steps.decide.outputs.half1_blocked_direct }}
       half1_blocked_proxy: ${{ steps.decide.outputs.half1_blocked_proxy }}
     steps:
+      - uses: actions/checkout@v4
+
       - name: Download half-1 partials
         uses: actions/download-artifact@v4
         with:
           pattern: partial-*
           path: partials
           merge-multiple: true
-
-      - uses: actions/checkout@v4
 
       - id: decide
         run: |
