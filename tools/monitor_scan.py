@@ -345,6 +345,13 @@ def run_gate():
     print("golden gate: fetching 6 pages")
     failures = 0
     drawer_only = False
+    # primer_ok (manager msg 3365): per-page outcome for the gate result —
+    # the golden gate at the start IS the monitor run's warm-up/primer
+    # check (6 pages, pass/fail). "pass" = evaluated correct, "fail" =
+    # evaluated wrong, "skip" = not evaluated (blocked control /
+    # drawer-only control). Recorded in gate-watch.json as last_gate.
+    outcome = {}
+    gate_at = datetime.now(timezone.utc).isoformat()
     run_id = _gate_run_id()
     watch = _load_gate_watch()
     pending = watch.setdefault("pending", {})  # asin -> {price, run_id, at}
@@ -364,6 +371,7 @@ def run_gate():
                 if asin in pinned:
                     line += ("  <-- PINNED FOR MANUAL REVIEW "
                              f"(flipped {pinned[asin].get('flips_7d', '?')}x in 7d) — GATE FAIL")
+                    outcome[asin] = "fail"
                     failures += 1
                     print(line)
                     continue
@@ -380,6 +388,7 @@ def run_gate():
                         watch_dirty = True
                         line += (f"  <-- PINNED FOR MANUAL REVIEW "
                                  f"(would be flip #{len(recent) + 1} in 7d) — GATE FAIL")
+                        outcome[asin] = "fail"
                         failures += 1
                     elif _flip_golden_expectation(asin, got["price"], prev["run_id"], run_id):
                         flips.append({"asin": asin, "price": got["price"],
@@ -389,10 +398,12 @@ def run_gate():
                         watch_dirty = True
                         line += (f"  <-- AUTO-FLIP to priced @ {got['price']} "
                                  f"(two consecutive runs) — GATE PASS")
+                        outcome[asin] = "pass"
                         print(line)
                         continue
                     else:
                         line += "  <-- AUTO-FLIP FAILED to edit GOLDEN — GATE FAIL"
+                        outcome[asin] = "fail"
                         failures += 1
                 else:
                     if prev and not same_price:
@@ -402,13 +413,17 @@ def run_gate():
                                      "at": datetime.now(timezone.utc).isoformat()}
                     watch_dirty = True
                     line += "  <-- FALSE PRICE — GATE FAIL (first priced read recorded)"
+                    outcome[asin] = "fail"
                     failures += 1
             elif got["status"] == "no_price":
+                outcome[asin] = "pass"
                 if asin in pending:  # streak broken: back to no_price
                     pending.pop(asin)
                     watch_dirty = True
-            # blocked: leave any pending record as-is (unknown, not a reset)
+            else:  # blocked: leave any pending record as-is (unknown, not a reset)
+                outcome[asin] = "skip"
         elif expected == "priced" and got["status"] == "blocked":
+            outcome[asin] = "skip"
             line += "  (control blocked — not evaluated)"
         elif expected == "priced" and got["status"] != "priced":
             if asin == "B0CG26X7SX" and got["status"] == "no_price":
@@ -424,11 +439,31 @@ def run_gate():
                 # do not stop the round.
                 line += ("  <-- DRAWER-ONLY (expected under fixed first-offer "
                          "rule; price via verify-cycle drawer fallback) — not counted")
+                outcome[asin] = "skip"
                 drawer_only = True
             else:
                 line += "  <-- CONTROL NOT PRICED — GATE FAIL"
+                outcome[asin] = "fail"
                 failures += 1
+        # Any path reaching here without an outcome set is the expected
+        # priced page pricing correctly.
+        outcome.setdefault(asin, "pass")
         print(line)
+    # Record the gate result (manager msg 3365): true/false WITH the round
+    # time; a partial gate (e.g. 5 of 6) records false WITH the count, so
+    # the pattern shows in one line. Always recorded, so the gate-watch
+    # file changes every run and the gate job's persist step (if: always())
+    # commits it even when the gate itself fails.
+    passed = sum(1 for v in outcome.values() if v == "pass")
+    failed = sum(1 for v in outcome.values() if v == "fail")
+    skipped = sum(1 for v in outcome.values() if v == "skip")
+    watch["last_gate"] = {
+        "at": gate_at,
+        "passed": passed, "failed": failed, "skipped": skipped,
+        "total": len(GOLDEN),
+        "result": failed == 0,
+    }
+    watch_dirty = True
     if watch_dirty:
         _save_gate_watch(watch)
     if drawer_only:
@@ -524,29 +559,59 @@ def _summarize(baselines, results, run_at, duration):
     return status, full
 
 
+def _load_old_status():
+    """The previous monitor status (plaintext if present, else ENC1-decrypted)."""
+    old_path = os.path.join(ROOT, "meta", "monitor-status.json")
+    try:
+        return json.load(open(old_path))
+    except Exception:
+        pass
+    # The status is encrypted at rest since 2026-12-06 (Meso's
+    # order): a fresh checkout carries only the ENC1 copy.
+    try:
+        with open(old_path + ".enc", "rb") as ef:
+            return json.loads(decrypt_bytes(ef.read()))
+    except Exception:
+        return None
+
+
 def _write_outputs(status, full, results_path):
     os.makedirs(os.path.join(ROOT, "meta"), exist_ok=True)
+    old = _load_old_status()
     # carry the last rescue summary forward (manager msg 1706): the
     # rescued count lives in the status next to light_rate, and a fresh
     # scan must not wipe it before the next rescue cycle runs.
     if "rescue" not in status:
-        old_path = os.path.join(ROOT, "meta", "monitor-status.json")
-        old = None
-        try:
-            old = json.load(open(old_path))
-        except Exception:
-            # The status is encrypted at rest since 2026-12-06 (Meso's
-            # order): a fresh checkout carries only the ENC1 copy.
-            try:
-                with open(old_path + ".enc", "rb") as ef:
-                    old = json.loads(decrypt_bytes(ef.read()))
-            except Exception:
-                old = None
         try:
             if old and old.get("rescue"):
                 status["rescue"] = old["rescue"]
         except Exception:
             pass
+    # primer_ok (manager msgs 3318/3322/3327/3334/3338/3365): the golden
+    # gate at the start IS the monitor run's warm-up/primer check (6
+    # pages, pass/fail). Record its result in a rolling window of the
+    # last 5 rounds: {round time, primer, result, passed, failed,
+    # total}. A partial gate (e.g. 5 of 6) records false WITH the count,
+    # so the pattern shows in one line. A gate FAIL stops its round (no
+    # status is written), so the window holds the last 5 rounds that
+    # ran; the failed gate itself stays recorded in gate-watch.json
+    # (last_gate), committed by the gate job even on failure. The
+    # round-time guard skips a stale last_gate (e.g. the gate job's
+    # push failed and the file still holds the previous round) and a
+    # duplicate re-merge of the same round.
+    try:
+        gate = _load_gate_watch().get("last_gate")
+    except Exception:
+        gate = None
+    if gate and gate.get("at"):
+        elem = {"round": gate["at"], "primer": "golden-gate",
+                "result": bool(gate.get("result")),
+                "passed": gate.get("passed"), "failed": gate.get("failed"),
+                "total": gate.get("total", len(GOLDEN))}
+        window = list((old or {}).get("primer_ok", [])) or []
+        if not window or elem["round"] > window[-1].get("round", ""):
+            window.append(elem)
+        status["primer_ok"] = window[-5:]
     with open(os.path.join(ROOT, "meta", "monitor-status.json"), "w") as f:
         json.dump(status, f, indent=2, ensure_ascii=False)
     if results_path:
