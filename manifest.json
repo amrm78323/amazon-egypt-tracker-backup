@@ -1,20 +1,20 @@
 {
-  "generated_at": "2026-12-07T15:50:13.903097+00:00",
+  "generated_at": "2026-12-07T16:50:14.947367+00:00",
   "files": [
     {
       "name": "newlist-verified.txt",
-      "size": 1125607,
-      "sha256": "717fcb9c1d62cc7b30561faee7c910345620938dcffd4fe21332efd54cb4cf5e"
+      "size": 1128848,
+      "sha256": "16808b84008c273ec827236418f9a85019a7186823a5058cf8bbf8b04d11cf5b"
     },
     {
       "name": "newlist-rejected.txt",
-      "size": 400795,
-      "sha256": "b1b655a14668eb82a4cb59ee7d0a182abb00828f83fa5ce919c2801c958d0846"
+      "size": 401016,
+      "sha256": "c8d590eba5b9dbced92a9dc1a524801d5dc0d5f90413323e7b7b98728fa4ab95"
     },
     {
       "name": "newlist-candidates.txt",
-      "size": 86786,
-      "sha256": "c1f5a9ca45156211d9c1caf0d652a38a9f758ca5802bb0d812f0a9cb1a860ee8"
+      "size": 96986,
+      "sha256": "3b931c8c85b11ab2691b7be610bab7e3b5e6a88c1e349c9243d2abfa4944dc61"
     },
     {
       "name": "newlist-exclusion-asins.txt",
@@ -23,8 +23,8 @@
     },
     {
       "name": "newlist-state.json",
-      "size": 465578,
-      "sha256": "599a776d60673304c28e586e880c4959c4065703bd551bdca3453701cf462bf2"
+      "size": 471241,
+      "sha256": "09b3200dd7cea8ea6acc06b08f15375e9ac6cc339f8ae4947272cedcf046789e"
     },
     {
       "name": "newlist-price-only.txt",
@@ -33,8 +33,8 @@
     },
     {
       "name": "gas-cookers-price-watch-state.json",
-      "size": 38465,
-      "sha256": "5358639159a7f904b824de0ea85513a3fe183057be848a77a3ed77d3a5562ea4"
+      "size": 38459,
+      "sha256": "3177062ae0e67ba755ad77f272f84a9a7448bf305fbbe544d258601d58af813c"
     },
     {
       "name": "gas-cookers-price-watch-list.json",
@@ -68,8 +68,8 @@
     },
     {
       "name": "deals-scan-state.json",
-      "size": 75378,
-      "sha256": "4bb5c9d8ebe571f2a3de8d43c3093652916e880f1c18c85be615240be0641d11"
+      "size": 75302,
+      "sha256": "582dd04426f26abe8247ce4d6beeebf36240b4a17d03e2a0775be56562a46fa3"
     }
   ]
 }
