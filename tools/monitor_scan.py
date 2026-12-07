@@ -504,6 +504,15 @@ def _summarize(baselines, results, run_at, duration):
         base = baselines[asin]["baseline"]
         entry = {"status": res["status"], "price": res["price"],
                  "baseline": base, "route": res.get("route", "direct")}
+        # Per-half recording (manager msgs 3637/3638, 2026-12-07): the
+        # split test is judged half vs half, so each result carries its
+        # half (tagged in run_merge from the shard partial) and the
+        # light flag (a no_price page with no buy-box container at all).
+        # Both are additive — older readers ignore unknown keys.
+        if res.get("half"):
+            entry["half"] = res["half"]
+        if res.get("light"):
+            entry["light"] = True
         if res.get("blocked_on"):
             entry["blocked_on"] = res["blocked_on"]
         if res["status"] == "priced" and res["price"] <= base * (1 - DROP_THRESHOLD):
@@ -557,6 +566,60 @@ def _summarize(baselines, results, run_at, duration):
         },
     }
     return status, full
+
+
+def _half_summary(results, half_info):
+    """Per-half raw numbers (manager msgs 3637/3638, 2026-12-07): the
+    split test is judged half vs half, so the merge records each half
+    separately — priced/blocked/light, the blocked split by route, and
+    the half's start/end times (from the shard partials). Halves with
+    no results are omitted, never guessed: a skipped half 2 has no
+    numbers, and the status split field already records the skip.
+    half_info: {half: {started_at, ended_at, proxy_first}} from the
+    partials; missing times stay None (recorded as not recorded)."""
+    halves = {}
+    for half in (1, 2):
+        items = {a: r for a, r in results.items()
+                 if r.get("half") == half}
+        if not items:
+            continue
+        counts = {"priced": 0, "blocked": 0, "no_price": 0,
+                  "out_of_stock": 0}
+        blocked_by_route = {"direct": 0, "proxy": 0}
+        light = 0
+        for r in items.values():
+            counts[r["status"]] = counts.get(r["status"], 0) + 1
+            if r.get("light"):
+                light += 1
+            if r.get("blocked_on"):
+                for rt in r["blocked_on"]:
+                    blocked_by_route[rt] = blocked_by_route.get(rt, 0) + 1
+            elif r["status"] == "blocked":
+                rt = r.get("route", "direct")
+                blocked_by_route[rt] = blocked_by_route.get(rt, 0) + 1
+        info = half_info.get(half, {})
+        halves[str(half)] = {
+            "total": len(items),
+            "priced": counts["priced"],
+            "blocked": counts["blocked"],
+            "blocked_direct": blocked_by_route.get("direct", 0),
+            "blocked_proxy": blocked_by_route.get("proxy", 0),
+            "no_price": counts["no_price"],
+            "out_of_stock": counts["out_of_stock"],
+            "priced_rate": round(counts["priced"] / max(len(items), 1)
+                                 * 100, 1),
+            "light_pages": light,
+            "light_rate": round(light / max(len(items), 1) * 100, 1),
+            "started_at": info.get("started_at"),
+            "ended_at": info.get("ended_at"),
+            # route_first is None when no partial recorded which route
+            # went first (old partials predate the field) — an honest
+            # absence, not a defaulted guess.
+            "route_first": ("proxy-first" if info.get("proxy_first")
+                            else "direct-first" if info.get("route_known")
+                            else None),
+        }
+    return halves
 
 
 def _load_old_status():
@@ -649,8 +712,22 @@ def run_scan(results_path, shard=None, of=None, partial_out=None):
         for asin, res in ex.map(fetch_one, asins):
             results[asin] = res
     if partial_out:
+        # Per-half recording (manager msgs 3637/3638, 2026-12-07): the
+        # shard partial carries its half (workflow split: shards 0,1 =
+        # half 1, shards 2,3 = half 2), the route it scanned first, and
+        # its start/end times, so the merge can record each half
+        # separately. Additive keys — the gate-half2 step reads only
+        # baselines/results and ignores them.
+        half = None
+        if shard is not None:
+            half = 1 if shard < (of or 4) // 2 else 2
         with open(partial_out, "w") as f:
-            json.dump({"baselines": baselines, "results": results}, f)
+            json.dump({"baselines": baselines, "results": results,
+                       "half": half, "of": of,
+                       "proxy_first": PROXY_FIRST,
+                       "started_at": datetime.fromtimestamp(
+                           t0, timezone.utc).isoformat(),
+                       "ended_at": datetime.now(timezone.utc).isoformat()}, f)
         print(f"shard done: {len(results)} results -> {partial_out}")
         return 0
     run_at = datetime.now(timezone.utc).isoformat()
@@ -663,9 +740,41 @@ def run_scan(results_path, shard=None, of=None, partial_out=None):
 def run_merge(partials_dir, results_path):
     baselines, results = {}, {}
     light_by_shard = {}
+    # Per-half timing/route info, aggregated from the shard partials
+    # (manager msgs 3637/3638, 2026-12-07).
+    half_info = {}
     for path in sorted(glob.glob(os.path.join(partials_dir, "*.json"))):
         part = json.load(open(path))
         baselines.update(part["baselines"])
+        # Half comes from the partial itself (written by run_scan);
+        # fall back to the shard number in the filename for older
+        # partials (shards 0,1 = half 1, shards 2,3 = half 2).
+        shard_name = os.path.basename(path).replace("partial-", "").replace(".json", "")
+        try:
+            shard_n = int(shard_name)
+        except ValueError:
+            shard_n = None
+        half = part.get("half") or (1 if shard_n is not None and shard_n < 2
+                                    else 2 if shard_n is not None else None)
+        if half:
+            for r in part["results"].values():
+                r["half"] = half
+            info = half_info.setdefault(half, {"proxy_first": False,
+                                               "route_known": False})
+            if part.get("proxy_first") is not None:
+                # OR across the half's shards: any proxy-first shard
+                # means the half went proxy-first. route_known only
+                # tracks that the field was recorded at all.
+                info["route_known"] = True
+                if part["proxy_first"]:
+                    info["proxy_first"] = True
+            for key in ("started_at", "ended_at"):
+                val = part.get(key)
+                if val:
+                    if key == "started_at":
+                        info[key] = min(val, info[key]) if info.get(key) else val
+                    else:
+                        info[key] = max(val, info[key]) if info.get(key) else val
         results.update(part["results"])
         # light rate per shard (manager msg 1706): one bad shard can
         # hide inside the overall average.
@@ -680,6 +789,12 @@ def run_merge(partials_dir, results_path):
     run_at = datetime.now(timezone.utc).isoformat()
     status, full = _summarize(baselines, results, run_at, None)
     status["light_by_shard"] = light_by_shard
+    # Per-half raw numbers (manager msgs 3637/3638, 2026-12-07): the
+    # split test is judged half vs half. The rescue enriches this
+    # field later with post-rescue numbers; a fresh scan replaces it.
+    halves = _half_summary(results, half_info)
+    if halves:
+        status["halves"] = halves
     _write_outputs(status, full, results_path)
     return 0
 
