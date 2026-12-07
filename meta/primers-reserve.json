@@ -1,0 +1,40 @@
+{
+  "purpose": "Primer reserve + swap log + retirement record for the gas-cooker watch warm-up primers (manager msgs 3401/3405/3410/3417, 2026-12-07). One shared file: every swap recorded with its date and reason; retired primers marked permanently and never come back. Categories = the two warm-up sets (0622 / 0822) — the primer groups in the system; all warm-up pages are cookers.",
+  "created": "2026-12-07 ~08:55 EET",
+  "rules": {
+    "reserve": "2-3 primers per category, ready for immediate swapping, drawn from the replacement pool.",
+    "pool": "Priced in the last round AND not in the reject list AND not on the unavailable watch AND not already in either set (manager msgs 3249/3250 + 2026-12-07 pool fix). Reserve picks below computed 2026-12-07 ~08:55 from the 08:22 prescan (84 pool ASINs; rules verified).",
+    "swap": "One health-check failure = one-time wobble; a second failure in the next round = permanent swap (msgs 3310/3314). If the same primer comes back LIGHT in two consecutive rounds, swap it for another product from the same category (msg 3397).",
+    "retirement": "A primer that fails TWICE ON DIFFERENT DAYS RETIRES — it does not get swapped once and come back (msg 3401). Failure count is cumulative across days, not just consecutive."
+  },
+  "categories": {
+    "0622": {
+      "active": ["B0G8LJ1X2W", "B0GF84F4D6", "B09B8ZNCK4", "B0FHY7S35H"],
+      "reserve": ["B09BDKHJK1", "B0HSVJ4CK1", "B09CSWZSLS"]
+    },
+    "0822": {
+      "active": ["B0DY6BXJZ2", "B0GD8F8VMP", "B0HKWZ2HGM", "B0GN4LGP3Z", "B0HGBLT2PZ", "B0HLXZX41D"],
+      "reserve": ["B0HQVJ11HJ", "B0BH4N8WPV", "B01KZODNOK"]
+    }
+  },
+  "swaps": [
+    {"date": "2026-12-05 12:22", "set": "0822", "from": "B0HKMXVCZH", "to": null, "reason": "primer failed health check 2 consecutive rounds; replacement not recorded in the reject file"},
+    {"date": "2026-12-05 14:22+16:22 and 23:22", "set": "0822+0622", "from": "B0HSLRJZN8", "to": null, "reason": "primer failed health check 2 consecutive rounds in the 0822 group (14:22+16:22) and again in the 0622 group (23:22); replacement not recorded in the reject file"},
+    {"date": "2026-12-05 20:22", "set": "0822", "from": "B0F6KFG884", "to": null, "reason": "primer failed health check 2 consecutive rounds; replacement not recorded in the reject file"},
+    {"date": "2026-12-05 19:22+21:22", "set": "0622", "from": "B0DPN55BS9", "to": null, "reason": "primer failed health check 2 consecutive rounds in the 0622 set (19:22+21:22); replacement not recorded in the reject file"},
+    {"date": "2026-12-07 01:22", "set": "0822", "from": "B0GDMLPMZ4", "to": "B0FKVWPC3L", "reason": "primer failed health check 2 consecutive rounds (22:22 + 01:22)"},
+    {"date": "2026-12-07 04:22", "set": "0622", "from": "B0HNNRTPJ6", "to": "B0GHY2ZK9S", "reason": "primer failed health check 2 consecutive rounds"},
+    {"date": "2026-12-07 05:22", "set": "0822", "from": "B0FKVWPC3L", "to": "B0DY6BXJZ2", "reason": "primer failed health check 2 consecutive rounds"},
+    {"date": "2026-12-07 08:22", "set": "0622", "from": "B0GHY2ZK9S", "to": "B0G8LJ1X2W", "reason": "primer failed health check 2 consecutive rounds (06:22 + 08:22)"}
+  ],
+  "retired": {
+    "B0HKMXVCZH": {"retired": "2026-12-05 12:22", "set": "0822", "reason": "primer failed health check 2 consecutive rounds"},
+    "B0HSLRJZN8": {"retired": "2026-12-05", "set": "0822+0622", "reason": "primer failed health check 2 consecutive rounds in the 0822 group (14:22+16:22) and again in the 0622 group (23:22); must NOT be recycled — failed in both groups"},
+    "B0F6KFG884": {"retired": "2026-12-05 20:22", "set": "0822", "reason": "primer failed health check 2 consecutive rounds"},
+    "B0GDMLPMZ4": {"retired": "2026-12-07 01:22", "set": "0822", "reason": "primer failed health check 2 consecutive rounds (22:22 + 01:22)"},
+    "B0DPN55BS9": {"retired": "2026-12-05", "set": "0622", "reason": "primer failed health check 2 consecutive rounds in the 0622 set (19:22+21:22)"},
+    "B0HNNRTPJ6": {"retired": "2026-12-07 04:22", "set": "0622", "reason": "primer failed health check 2 consecutive rounds"},
+    "B0FKVWPC3L": {"retired": "2026-12-07 05:22", "set": "0822", "reason": "primer failed health check 2 consecutive rounds"},
+    "B0GHY2ZK9S": {"retired": "2026-12-07 08:22", "set": "0622", "reason": "primer failed health check 2 consecutive rounds (06:22 + 08:22)"}
+  }
+}
