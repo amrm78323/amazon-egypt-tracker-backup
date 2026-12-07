@@ -12,20 +12,20 @@
  "categories": {
   "0622": {
    "active": [
-    "B0G8LJ1X2W",
-    "B0GF84F4D6",
-    "B09B8ZNCK4",
-    "B0FHY7S35H"
+    "B0HSVJ4CK1",
+    "B09CSWZSLS",
+    "B0HQVJ11HJ",
+    "B0BH4N8WPV"
    ],
    "reserve": [
-    "B09BDKHJK1",
-    "B0HSVJ4CK1",
-    "B09CSWZSLS"
+    "B0HLXLFJ8J",
+    "B0HSTB86B2",
+    "B0HGH452VM"
    ]
   },
   "0822": {
    "active": [
-    "B0DY6BXJZ2",
+    "B09BDKHJK1",
     "B0GD8F8VMP",
     "B0HKWZ2HGM",
     "B0GN4LGP3Z",
@@ -33,9 +33,9 @@
     "B0HLXZX41D"
    ],
    "reserve": [
-    "B0HQVJ11HJ",
-    "B0BH4N8WPV",
-    "B01KZODNOK"
+    "B01KZODNOK",
+    "B0HLXV4TXW",
+    "B0HLZZH7PS"
    ]
   }
  },
@@ -95,6 +95,13 @@
    "from": "B0GHY2ZK9S",
    "to": "B0G8LJ1X2W",
    "reason": "primer failed health check 2 consecutive rounds (06:22 + 08:22)"
+  },
+  {
+   "date": "2026-12-07 09:22",
+   "set": "0822",
+   "from": "B0DY6BXJZ2",
+   "to": "B09BDKHJK1",
+   "reason": "primer failed health check 2 consecutive rounds (07:22 no_price + 09:22 failure); replacement drawn from the pool (B09BDKHJK1 was the 0622 reserve — reserve refilled per msg 3421)"
   }
  ],
  "retired": {
@@ -137,6 +144,18 @@
    "retired": "2026-12-07 08:22",
    "set": "0622",
    "reason": "primer failed health check 2 consecutive rounds (06:22 + 08:22)"
+  },
+  "B0DY6BXJZ2": {
+   "retired": "2026-12-07 09:22",
+   "set": "0822",
+   "reason": "primer failed health check 2 consecutive rounds (07:22 no_price + 09:22 failure)"
   }
+ },
+ "experiment_1022": {
+  "round": "10:22 EET, 2026-12-07 (0622 set)",
+  "ordered_by": "Manager msgs 3425 + 3432 + 3435 + 3439 — pre-approved, execute and measure without waiting.",
+  "change": "The 0622 active set is TEMPORARILY the first 4 products of the round itself (B0HSVJ4CK1, B09CSWZSLS, B0HQVJ11HJ, B0BH4N8WPV) instead of the fixed primers — warm-up experiment. Original 0622 set preserved in hidden_files/watch-warmup-experiment-20261207-1022.json: [B0G8LJ1X2W, B0GF84F4D6, B09B8ZNCK4, B0FHY7S35H].",
+  "reserve_note": "The experiment set overlaps the reserve (B0HSVJ4CK1 + B09CSWZSLS were 0622 reserve; B0HQVJ11HJ + B0BH4N8WPV were 0822 reserve) — on loan for the 10:22 round. Both reserves refilled from the pool to 3: 0622 [B0HLXLFJ8J, B0HSTB86B2, B0HGH452VM], 0822 [B01KZODNOK, B0HLXV4TXW, B0HLZZH7PS]. B09BDKHJK1 was consumed by the 09:22 swap (B0DY6BXJZ2 out) and refilled per the 3421 refill rule.",
+  "measurement": "Warm-up signal for the 10:22 round (how many of the 4 experiment primers priced) vs the fixed primers' signals (08:22: 3/5; 09:22: from the 09:22 round report)."
  }
 }
