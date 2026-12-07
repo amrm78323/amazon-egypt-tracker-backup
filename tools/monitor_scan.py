@@ -503,6 +503,13 @@ def _summarize(baselines, results, run_at, duration):
         "gate_flips_7d": len(_recent),
         "gate_flips": _recent,
         "gate_pinned": sorted(_watch.get("pinned", {}).keys()),
+        # Warm-up curve baseline (manager msgs 3353/3357/3361, fixed
+        # 2026-12-07): the per-batch light rates repeat in the same rising
+        # shape (1.6/4.7/6.3%) across rounds 09:22-06:22. A fixed field so
+        # the comparison shows in the monitoring reports, not only in the
+        # round report. Written by the monitor run itself, in the same
+        # status write — no new write path.
+        "baseline_warmup": [1.6, 4.7, 6.3],
     }
     return status, full
 
