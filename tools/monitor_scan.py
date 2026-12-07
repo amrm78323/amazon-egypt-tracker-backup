@@ -612,6 +612,19 @@ def _write_outputs(status, full, results_path):
         if not window or elem["round"] > window[-1].get("round", ""):
             window.append(elem)
         status["primer_ok"] = window[-5:]
+    # light_history (manager msg 3449, 2026-12-07): the light-pages rate
+    # per round, so the trend is visible in the status file itself instead
+    # of living in memory. Rolling window of the last 10 rounds that ran;
+    # the round-time guard skips a duplicate re-merge of the same round.
+    try:
+        hist = list((old or {}).get("light_history", [])) or []
+        elem = {"round": status["run_at"], "light_rate": status["light_rate"],
+                "light_pages": status["light_pages"], "total": status["total"]}
+        if not hist or elem["round"] > hist[-1].get("round", ""):
+            hist.append(elem)
+        status["light_history"] = hist[-10:]
+    except Exception:
+        pass
     with open(os.path.join(ROOT, "meta", "monitor-status.json"), "w") as f:
         json.dump(status, f, indent=2, ensure_ascii=False)
     if results_path:
