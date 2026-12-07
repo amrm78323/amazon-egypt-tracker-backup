@@ -127,6 +127,11 @@ jobs:
           path: partial-${{ matrix.shard }}.json
           retention-days: 7
 
+  # RULE (manager msg 3288 — FIXED, do not reorder): checkout MUST run
+  # before any step that reads downloaded artifacts. A checkout AFTER a
+  # download wipes the files (clean: true) and the decide step then reads
+  # empty data — that bug made the gate read half-1 as 0/0 in every split
+  # run from 2026-12-05 until it was fixed (commit a6ab932).
   gate-half2:
     needs: scan-half1
     runs-on: ubuntu-latest
