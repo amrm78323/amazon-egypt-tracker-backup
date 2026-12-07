@@ -510,6 +510,16 @@ def _summarize(baselines, results, run_at, duration):
         # round report. Written by the monitor run itself, in the same
         # status write — no new write path.
         "baseline_warmup": [1.6, 4.7, 6.3],
+        # Baseline decision criteria (manager msg 3363, fixed 2026-12-07):
+        # recorded in the same file so any later round is auditable from
+        # the file itself — 5% deviation from the baseline, and the two
+        # absolute caps (15% return alert, 10% post-rescue block) are
+        # independent of it; either firing declares the alert.
+        "baseline_criteria": {
+            "deviation_alert_pct": 5,
+            "scrapling_return_alert_pct": 15,
+            "post_rescue_block_cap_pct": 10,
+        },
     }
     return status, full
 
