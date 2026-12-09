@@ -275,16 +275,23 @@ def load_baselines():
         parts = [p.strip() for p in line.split("|")]
         if len(parts) < 4:
             continue
-        asin = parts[2]
+        # Titles may contain "|" (e.g. Tecno Camon 40 Pro, line 5288), so
+        # fixed positions shift. Find the ASIN field instead of assuming
+        # parts[2]; the baseline price is the field right after it.
+        asin_idx = next((i for i, p in enumerate(parts)
+                         if re.fullmatch(r"B0[0-9A-Z]{8}", p)), None)
+        if asin_idx is None or asin_idx + 1 >= len(parts):
+            continue
+        asin = parts[asin_idx]
         try:
             # baselines are recorded facts: plain parse, NO sanity range
             # (the 100-200k range in parse_price is for extracted prices;
             # it silently dropped the 42 verified items priced under 100)
-            price = float(parts[3].replace(",", ""))
+            price = float(parts[asin_idx + 1].replace(",", ""))
         except ValueError:
             price = None
         if re.fullmatch(r"[A-Z0-9]{10}", asin) and price:
-            items[asin] = {"name": parts[1], "baseline": price}
+            items[asin] = {"name": " | ".join(parts[1:asin_idx]), "baseline": price}
     return items
 
 
