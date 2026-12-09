@@ -1,1 +1,6 @@
-{"note":"Stays in force from 2026-12-09T11 UTC until this file is removed by hand — remove it when the observation is done.","proxy_from_utc_hour":"2026-12-09T11","purpose":"Standing experiment: half 2 via spare-IP proxy first, from the next round — observe whether the blocked share in half 2 drops (10:09Z: half 2 blocked 34.2% vs half 1 15.9%). The 10-min calm (15 min at noon) before half 2 already runs in the workflow.","source":"manager msg 4040, 2026-12-09"}
+{
+  "note": "Stays in force from 2026-12-09T11 UTC until this file is removed by hand — remove it when the observation is done.",
+  "proxy_from_utc_hour": "2026-12-09T11",
+  "purpose": "Standing experiment: half 2 via spare-IP proxy first, from the next round — observe whether the blocked share in half 2 drops (10:09Z: half 2 blocked 34.2% vs half 1 15.9%). The 10-min calm (15 min at noon) before half 2 already runs in the workflow. DECISION RULE (manager msg 4042): if half-2 blocked drops below 10% for 2 consecutive rounds, keep the gate until reblocked drops below 20% for 2 consecutive rounds, then remove this file by hand. If half 2 stays above 20% blocked, try spare-IP for half 1 too in one round and compare.",
+  "source": "manager msg 4040, 2026-12-09"
+}
