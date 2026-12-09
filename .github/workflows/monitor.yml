@@ -220,6 +220,27 @@ jobs:
                             f'experiment (flag {hour})')
               except Exception as e:
                   print(f'direct flag unreadable ({e}) — gate decision stands')
+          # Standing proxy experiment (manager msg 4040, 2026-12-09):
+          # from the next round, half 2 goes via the spare-IP proxy
+          # first — observe whether the blocked share in half 2 drops
+          # (10:09Z: half 2 blocked 34.2% vs half 1 15.9%). The flag
+          # file meta/gate-half2-proxy.json names the first UTC hour it
+          # applies from; it stays in force until the file is removed
+          # by hand. A forced proxy overrides the invert and direct
+          # flags above. The 10-min calm (15 min at noon) before half 2
+          # already runs in scan-half2 — no change needed there.
+          proxy_path = 'meta/gate-half2-proxy.json'
+          if os.path.exists(proxy_path):
+              try:
+                  pflag = json.load(open(proxy_path))
+                  hour = datetime.datetime.now(
+                      datetime.timezone.utc).strftime('%Y-%m-%dT%H')
+                  if pflag.get('proxy_from_utc_hour') and hour >= pflag['proxy_from_utc_hour']:
+                      proxy_first = 'true'
+                      print(f'half2 route FORCED proxy-first (spare-IP) '
+                            f'from {pflag["proxy_from_utc_hour"]} (flag, msg 4040)')
+              except Exception as e:
+                  print(f'proxy flag unreadable ({e}) — gate decision stands')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               f.write(f"run_half2={'false' if rate > 0.35 else 'true'}\n")
               f.write(f"half1_blocked_rate={rate:.3f}\n")
