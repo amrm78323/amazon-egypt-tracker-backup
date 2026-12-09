@@ -1,13 +1,19 @@
 {
- "pending": {},
+ "pending": {
+  "B0DTG93673": {
+   "price": 33999.0,
+   "run_id": "48321579454",
+   "at": "2026-12-09T14:15:26.627652+00:00"
+  }
+ },
  "flips": [],
  "pinned": {},
  "last_gate": {
-  "at": "2026-12-09T12:19:43.973165+00:00",
-  "passed": 4,
-  "failed": 0,
-  "skipped": 2,
+  "at": "2026-12-09T14:15:18.222523+00:00",
+  "passed": 5,
+  "failed": 1,
+  "skipped": 0,
   "total": 6,
-  "result": true
+  "result": false
  }
 }
