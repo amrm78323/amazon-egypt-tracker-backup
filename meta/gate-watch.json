@@ -3,10 +3,10 @@
  "flips": [],
  "pinned": {},
  "last_gate": {
-  "at": "2026-12-09T11:09:27.196159+00:00",
-  "passed": 6,
+  "at": "2026-12-09T12:19:43.973165+00:00",
+  "passed": 4,
   "failed": 0,
-  "skipped": 0,
+  "skipped": 2,
   "total": 6,
   "result": true
  }
