@@ -176,11 +176,17 @@ jobs:
           rate = blocked / max(total, 1)
           print(f'half1: blocked {blocked}/{total} = {rate:.1%} '
                 f'(direct {blocked_direct}, proxy {blocked_proxy})')
-          # Symmetric route flip (manager msgs 2424/2427 + 2458): half 2
-          # takes the route that was LESS blocked in half 1. Proxy the
-          # bottleneck -> half 2 direct first; direct the bottleneck ->
-          # half 2 proxy first; equal -> proxy first (standing default).
-          proxy_first = 'true' if blocked_direct >= blocked_proxy else 'false'
+          # Half 2 direct-first ALWAYS (manager msg 4382, 2026-12-10):
+          # complete stop to proxy-first in half 2 - the spare-IP route
+          # is degraded (7-page batch 85.7% short/light) and stays out
+          # of the router; golden gate first before any addition. The
+          # proxy remains a per-page FALLBACK when direct is blocked.
+          # The old symmetric flip (msgs 2424/2427 + 2458) is retired.
+          # The one-round invert/direct flags below can still flip a
+          # single named round for an experiment, and a recreated
+          # gate-half2-proxy.json would still force proxy-first - both
+          # need a deliberate flag file; none forces proxy-first now.
+          proxy_first = 'false'
           print(f'half2 route: {"proxy-first" if proxy_first == "true" else "direct-first"}')
           # One-round inversion experiment (manager msg 2678, 2026-12-06):
           # if meta/gate-half2-invert.json names this UTC hour, flip half
