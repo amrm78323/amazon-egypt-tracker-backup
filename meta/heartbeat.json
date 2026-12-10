@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-10T08:29:59.985569+00:00",
-  "cycle": 629,
-  "last_action": "none"
+  "time": "2026-12-10T08:45:00.232439+00:00",
+  "cycle": 630,
+  "last_action": "dispatched backup-integrity (overdue)"
 }
