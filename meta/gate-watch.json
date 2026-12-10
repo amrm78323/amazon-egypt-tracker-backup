@@ -13,10 +13,10 @@
  ],
  "pinned": {},
  "last_gate": {
-  "at": "2026-12-10T19:56:18.500653+00:00",
-  "passed": 3,
+  "at": "2026-12-10T20:57:53.356317+00:00",
+  "passed": 1,
   "failed": 0,
-  "skipped": 3,
+  "skipped": 5,
   "total": 6,
   "result": true
  }
