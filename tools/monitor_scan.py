@@ -95,6 +95,17 @@ GOLDEN = {
 GATE_WATCH_PATH = os.path.join(ROOT, "meta", "gate-watch.json")
 GATE_FLIP_TOLERANCE = 0.02
 GATE_PIN_WINDOW_DAYS = 7
+# Light-page skip + one retry (manager-approved msg 4721, proposal 4719,
+# 2026-12-11): a priced control returning a LIGHT page is a blocking
+# wave, not an extraction fault, so it is skipped like a blocked
+# control instead of cancelling the whole round. Real failures stay:
+# false price, buybox_no_price, pinned/flip. Non-clean controls get ONE
+# re-fetch after this wait before evaluation. The round is cancelled
+# only on a real failure or zero priced controls passing. Manager
+# conditions: report gate behaviour in the first 2-3 rounds after this
+# change; if any wrong price passes, revert immediately and notify.
+# Light rate remains a health indicator.
+GATE_RETRY_WAIT_SECS = 25
 
 _AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 _NUM_RE = re.compile(r"([0-9][0-9,]*\.?[0-9]{0,2})")
@@ -368,6 +379,34 @@ def run_gate():
     today = datetime.now(timezone.utc).date()
     with ThreadPoolExecutor(max_workers=3) as ex:
         results = dict(ex.map(fetch_one, GOLDEN.keys()))
+    # One retry (msg 4721): re-fetch only controls whose first read is
+    # not a clean pass — priced controls that did not price (blocked /
+    # light / buybox_no_price / out_of_stock / redirect; the drawer-only
+    # control's expected no_price is clean and not retried) and the
+    # no_price control if it priced (false-price candidate) or blocked.
+    # The retry read replaces the first, and evaluation below runs once
+    # on the final reads, so pending/flip side effects never double.
+    def _needs_retry(asin, expected, got):
+        if expected == "priced":
+            if got["status"] == "priced":
+                return False
+            if asin == "B0CG26X7SX" and got["status"] == "no_price":
+                return False  # drawer-only: expected, see below
+            return True
+        return got["status"] != "no_price"
+
+    retry_asins = [a for a, e in GOLDEN.items()
+                   if _needs_retry(a, e, results[a])]
+    if retry_asins:
+        print(f"gate: retrying {len(retry_asins)} control(s) once after "
+              f"{GATE_RETRY_WAIT_SECS}s: {', '.join(retry_asins)}")
+        time.sleep(GATE_RETRY_WAIT_SECS)
+        with ThreadPoolExecutor(max_workers=3) as ex:
+            for asin, got in ex.map(fetch_one, retry_asins):
+                print(f"  retry {asin}: {results[asin]['status']} -> "
+                      f"{got['status']}"
+                      + (f" @ {got['price']}" if got["price"] else ""))
+                results[asin] = got
     for asin, expected in GOLDEN.items():
         got = results[asin]
         line = f"  {asin}: {got['status']}"
@@ -438,6 +477,14 @@ def run_gate():
         elif expected == "priced" and got["status"] == "blocked":
             outcome[asin] = "skip"
             line += "  (control blocked — not evaluated)"
+        elif (expected == "priced" and got["status"] == "no_price"
+              and (got.get("detail") == "light" or got.get("light"))):
+            # Light page (msg 4721): blocking wave, not an extraction
+            # fault — skip like a blocked control, do not cancel the
+            # round. buybox_no_price (buy box present, price unparsed)
+            # still falls through to GATE FAIL below.
+            outcome[asin] = "skip"
+            line += "  (control light — wave, not extraction — not evaluated)"
         elif expected == "priced" and got["status"] != "priced":
             if asin == "B0CG26X7SX" and got["status"] == "no_price":
                 # Drawer-only control (manager msgs 2541/2568/2572/2574):
@@ -470,11 +517,21 @@ def run_gate():
     passed = sum(1 for v in outcome.values() if v == "pass")
     failed = sum(1 for v in outcome.values() if v == "fail")
     skipped = sum(1 for v in outcome.values() if v == "skip")
+    # Zero-priced guard (msg 4721): light/blocked skips no longer fail
+    # the gate, but a round must not proceed on no priced evidence at
+    # all — at least one priced control must actually pass.
+    priced_passed = sum(1 for a, e in GOLDEN.items()
+                        if e == "priced" and outcome.get(a) == "pass")
+    if priced_passed == 0:
+        failures += 1
+        print("gate: zero priced controls passed — no priced evidence")
     watch["last_gate"] = {
         "at": gate_at,
         "passed": passed, "failed": failed, "skipped": skipped,
         "total": len(GOLDEN),
-        "result": failed == 0,
+        "priced_controls_passed": priced_passed,
+        "retried": retry_asins,
+        "result": failures == 0,
     }
     watch_dirty = True
     if watch_dirty:
@@ -484,7 +541,8 @@ def run_gate():
     if failures:
         print(f"gate: FAIL ({failures})")
         return 1
-    print("gate: PASS — zero false prices")
+    print(f"gate: PASS — zero false prices, {priced_passed} priced "
+          f"control(s) passed, {skipped} skipped")
     return 0
 
 
