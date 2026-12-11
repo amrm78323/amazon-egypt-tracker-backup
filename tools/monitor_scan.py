@@ -371,6 +371,12 @@ def run_gate():
     for asin, expected in GOLDEN.items():
         got = results[asin]
         line = f"  {asin}: {got['status']}"
+        # no_price reason (manager msg 4684): light page vs redirect vs
+        # buy-box present but unparsed — wave vs extraction fault.
+        if got["status"] == "no_price":
+            reason = got.get("detail") or (
+                "light" if got.get("light") else "buybox_no_price")
+            line += f" ({reason})"
         if got["price"]:
             line += f" @ {got['price']}"
         if expected == "no_price":
