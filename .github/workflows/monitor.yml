@@ -126,8 +126,13 @@ jobs:
           else
             echo "half 1 route: direct first"
           fi
+          SHARD=${{ matrix.shard }}
+          if python3 -c "import json,sys; sys.exit(0 if json.load(open('meta/half-order.json')).get('first_half')==2 else 1)" 2>/dev/null; then
+            SHARD=$(( (SHARD + 2) % 4 ))
+            echo "half order swapped (msg 4670): first job scans shard $SHARD"
+          fi
           python3 tools/monitor_scan.py $PF \
-            --shard ${{ matrix.shard }} --of 4 \
+            --shard $SHARD --of 4 \
             --partial-out partial-${{ matrix.shard }}.json
 
       - name: Upload shard partial
@@ -325,15 +330,20 @@ jobs:
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
           HALF2_PROXY_FIRST: ${{ needs.gate-half2.outputs.half2_proxy_first }}
         run: |
+          SHARD=${{ matrix.shard }}
+          if python3 -c "import json,sys; sys.exit(0 if json.load(open('meta/half-order.json')).get('first_half')==2 else 1)" 2>/dev/null; then
+            SHARD=$(( (SHARD + 2) % 4 ))
+            echo "half order swapped (msg 4670): second job scans shard $SHARD"
+          fi
           if [ "$HALF2_PROXY_FIRST" = "true" ]; then
             echo "half 2 route: spare-IP proxy first (direct was the bottleneck in half 1)"
             python3 tools/monitor_scan.py --proxy-first \
-              --shard ${{ matrix.shard }} --of 4 \
+              --shard $SHARD --of 4 \
               --partial-out partial-${{ matrix.shard }}.json
           else
             echo "half 2 route: direct first (proxy was the bottleneck in half 1)"
             python3 tools/monitor_scan.py \
-              --shard ${{ matrix.shard }} --of 4 \
+              --shard $SHARD --of 4 \
               --partial-out partial-${{ matrix.shard }}.json
           fi
 
