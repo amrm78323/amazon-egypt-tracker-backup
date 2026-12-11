@@ -120,7 +120,7 @@ jobs:
           # 2026-12-11): meta/gate-half1-proxy.json naming this UTC hour
           # flips half 1 to proxy-first for that run only; self-expires.
           PF=""
-          if python3 -c "import json,datetime,sys; f=json.load(open('meta/gate-half1-proxy.json')); h=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H'); sys.exit(0 if f.get('proxy_for_utc_hour')==h else 1)" 2>/dev/null; then
+          if python3 -c "import json,datetime,sys; f=json.load(open('meta/gate-half1-proxy.json')); h=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H'); sys.exit(0 if h in f.get('proxy_for_utc_hours',[]) or f.get('proxy_for_utc_hour')==h else 1)" 2>/dev/null; then
             PF="--proxy-first"
             echo "half 1 route: proxy-first (one-round experiment, msg 4557)"
           else
