@@ -115,10 +115,20 @@ jobs:
       - name: Monitor scan shard
         env:
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
-        run: >
-          python3 tools/monitor_scan.py
-          --shard ${{ matrix.shard }} --of 4
-          --partial-out partial-${{ matrix.shard }}.json
+        run: |
+          # One-round half-1 proxy-first experiment (manager msg 4557,
+          # 2026-12-11): meta/gate-half1-proxy.json naming this UTC hour
+          # flips half 1 to proxy-first for that run only; self-expires.
+          PF=""
+          if python3 -c "import json,datetime,sys; f=json.load(open('meta/gate-half1-proxy.json')); h=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H'); sys.exit(0 if f.get('proxy_for_utc_hour')==h else 1)" 2>/dev/null; then
+            PF="--proxy-first"
+            echo "half 1 route: proxy-first (one-round experiment, msg 4557)"
+          else
+            echo "half 1 route: direct first"
+          fi
+          python3 tools/monitor_scan.py $PF \
+            --shard ${{ matrix.shard }} --of 4 \
+            --partial-out partial-${{ matrix.shard }}.json
 
       - name: Upload shard partial
         uses: actions/upload-artifact@v4

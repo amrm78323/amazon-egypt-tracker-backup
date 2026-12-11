@@ -1,0 +1,4 @@
+{
+ "proxy_for_utc_hour": "2026-12-11T04",
+ "reason": "manager msg 4557 one-round half-1 proxy-first experiment; then direct-first always"
+}
