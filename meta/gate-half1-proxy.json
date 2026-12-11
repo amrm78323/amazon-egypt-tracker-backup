@@ -2,7 +2,8 @@
  "proxy_for_utc_hours": [
   "2026-12-11T06",
   "2026-12-11T07",
-  "2026-12-11T09"
+  "2026-12-11T09",
+  "2026-12-11T10"
  ],
- "reason": "manager msg 4614 continue half-1 proxy-first split 2-3 more rounds; then direct-first"
+ "reason": "manager msgs 4614/4637: half-1 proxy-first split 3 rounds; 06 UTC gate-failed (1 pass/4 fail/1 skip of 6), 10 UTC replacement; then direct-first"
 }
