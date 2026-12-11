@@ -13,17 +13,19 @@
  ],
  "pinned": {},
  "last_gate": {
-  "at": "2026-12-11T18:12:04.129952+00:00",
-  "passed": 5,
-  "failed": 0,
-  "skipped": 1,
+  "at": "2026-12-11T19:53:08.340751+00:00",
+  "passed": 1,
+  "failed": 1,
+  "skipped": 4,
   "total": 6,
-  "priced_controls_passed": 4,
+  "priced_controls_passed": 0,
   "retried": [
+   "B01MSZQ37V",
    "B0DTG93673",
+   "B0DPRBBRQL",
    "B07MVV66DH",
    "B0CG26X7SX"
   ],
-  "result": true
+  "result": false
  }
 }
