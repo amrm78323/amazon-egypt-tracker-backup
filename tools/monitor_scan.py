@@ -412,18 +412,29 @@ def run_gate():
             return True
         return got["status"] != "no_price"
 
-    retry_asins = [a for a, e in GOLDEN.items()
-                   if _needs_retry(a, e, results[a])]
-    if retry_asins:
-        print(f"gate: retrying {len(retry_asins)} control(s) once after "
-              f"{GATE_RETRY_WAIT_SECS}s: {', '.join(retry_asins)}")
+    # Up to 3 retry rounds (2026-12-12): during the light wave one retry
+    # after 25s never caught a calm window and the gate failed 5 straight
+    # runs with zero priced evidence while live checks showed the
+    # controls priced. Each round re-fetches only still-non-clean
+    # controls; a priced read is kept and never overwritten by a later
+    # worse read.
+    for _round in range(3):
+        retry_asins = [a for a, e in GOLDEN.items()
+                       if _needs_retry(a, e, results[a])]
+        if not retry_asins:
+            break
+        print(f"gate: retrying {len(retry_asins)} control(s) "
+              f"(round {_round + 1}/3) after {GATE_RETRY_WAIT_SECS}s: "
+              f"{', '.join(retry_asins)}")
         time.sleep(GATE_RETRY_WAIT_SECS)
         with ThreadPoolExecutor(max_workers=3) as ex:
             for asin, got in ex.map(fetch_one, retry_asins):
                 print(f"  retry {asin}: {results[asin]['status']} -> "
                       f"{got['status']}"
                       + (f" @ {got['price']}" if got["price"] else ""))
-                results[asin] = got
+                if got["status"] == "priced" or \
+                        results[asin]["status"] != "priced":
+                    results[asin] = got
     for asin, expected in GOLDEN.items():
         got = results[asin]
         line = f"  {asin}: {got['status']}"
