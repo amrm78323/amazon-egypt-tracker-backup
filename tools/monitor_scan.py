@@ -77,7 +77,7 @@ CONTAINERS = (
 GOLDEN = {
     "B08Y8VMLYL": "no_price",
     "B01MSZQ37V": "priced",   # LEGO Classic 11044 @ 2,627.27, live-verified 2026-12-06 (replaces B085JVRCW2 — buy box closed again, single offer 17,150)
-    "B0DTG93673": "priced",   # AUTO-FLIP 2026-12-09: back in stock @ 33999.00 — two consecutive priced reads (runs 48321579454, 48336303918)
+    "B0DTG93673": "no_price",   # buy box empty again, live-verified 2026-12-12 (ProxyArab) — auto-flip back to priced on two consecutive priced reads
     "B0DPRBBRQL": "priced",   # was no_price — back in stock @ 39,950.00, main buy box NEW, live-verified 2026-12-04 ~22:19 EET
     "B07MVV66DH": "priced",   # Garnier Fast Bright face wash 100ml @ 104.50, live-verified 2026-12-06 (replaces B0BFF9KDL1 — same reason)
     "B0CG26X7SX": "priced",   # control — drawer-only (buy box empty); price via verify-cycle drawer fallback, first-offer rule (fixed 2026-12-06)
@@ -250,6 +250,13 @@ def fetch_one(asin):
     last = {"status": "blocked", "price": None}
     blocked_on = []
     order = (True, False) if PROXY_FIRST else (False, True)
+    # Light-page route fallback (2026-12-12): a light (stripped) page on
+    # the first route used to return immediately, so the fallback route
+    # was never tried — during the 97%-light wave that left the gate and
+    # the scan with no priced evidence. A light read now falls through
+    # to the other route; if that route does worse (blocked), the light
+    # read is kept as the final result.
+    light_fallback = None
     for use_proxy in order:
         if use_proxy and not PROXY_URL:
             continue  # no proxy configured: fall through to direct
@@ -266,11 +273,21 @@ def fetch_one(asin):
             time.sleep(1.5)
         if route_blocked:
             blocked_on.append("proxy" if use_proxy else "direct")
+        if last["status"] == "no_price" and last.get("light"):
+            if light_fallback is None:
+                light_fallback = dict(last)
+                light_fallback["route"] = "proxy" if use_proxy else "direct"
+                continue  # try the other route for a full page
+            last = light_fallback
+            last["blocked_on"] = blocked_on
+            return asin, last
         if last["status"] != "blocked":
             last["route"] = "proxy" if use_proxy else "direct"
             last["blocked_on"] = blocked_on
             return asin, last
-    last["route"] = "proxy" if PROXY_URL else "direct"
+    if light_fallback is not None:
+        last = light_fallback
+    last["route"] = last.get("route") or ("proxy" if PROXY_URL else "direct")
     last["blocked_on"] = blocked_on
     return asin, last
 
