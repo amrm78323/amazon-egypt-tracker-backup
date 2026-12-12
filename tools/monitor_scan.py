@@ -107,13 +107,23 @@ GATE_PIN_WINDOW_DAYS = 7
 # Light rate remains a health indicator.
 GATE_RETRY_WAIT_SECS = 25
 
-_AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+# Arabic-Indic digits AND separators (manager order 4883 fix 2,
+# 2026-12-13): ٬ thousands -> ",", ٫ decimal -> ".". Without the
+# separators "١٬٢٣٤٫٥٠" parsed as 1.0 (parser-fixture
+# syn_priced_arabic_digits). Eastern Arabic digits included too.
+_AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٬٫",
+                           "01234567890123456789,.")
 _NUM_RE = re.compile(r"([0-9][0-9,]*\.?[0-9]{0,2})")
-_OFFSCREEN_RE = re.compile(r'<span class="a-offscreen">([^<]+)</span>')
+# Extra classes allowed (manager order 4883 fix 3, 2026-12-13):
+# class="a-offscreen aok-hidden" used to kill the read. This regex is
+# only ever applied INSIDE a bounded buy-box container scope, so the
+# relaxation cannot reach a price outside the container.
+_OFFSCREEN_RE = re.compile(
+    r'<span class="[^"]*\ba-offscreen\b[^"]*">([^<]+)</span>')
 _PRICE_BLOCK_RE = re.compile(
     r'<span class="a-price([^"]*)"[^>]*>(.*?)</span>\s*</span>', re.S)
-_WHOLE_RE = re.compile(r'a-price-whole">([0-9,\.]+)')
-_FRAC_RE = re.compile(r'a-price-fraction">([0-9]{1,2})')
+_WHOLE_RE = re.compile(r'a-price-whole[^"]*">([0-9,\.٠-٩٬٫]+)')
+_FRAC_RE = re.compile(r'a-price-fraction[^"]*">([0-9٠-٩]{1,2})')
 
 
 def parse_price(raw):
@@ -137,23 +147,77 @@ def parse_price(raw):
 
 def _price_in_slice(html):
     """First main (non-strikethrough) a-price inside an HTML slice."""
-    for m in _PRICE_BLOCK_RE.finditer(html):
+    # Main a-price blocks only: the regex also matches the sub-spans
+    # (a-price-whole/-fraction/-decimal/-symbol, classes starting "-"),
+    # which must not truncate the segment before the fraction span.
+    blocks = [b for b in _PRICE_BLOCK_RE.finditer(html)
+              if not b.group(1).startswith("-")]
+    for i, m in enumerate(blocks):
         classes, inner = m.group(1), m.group(2)
         if "a-text-price" in classes:
             continue  # crossed-out "was" price — never the selling price
-        off = _OFFSCREEN_RE.search(inner)
+        seg_end = blocks[i + 1].start() if i + 1 < len(blocks) else len(html)
+        segment = html[m.start():seg_end]
+        # a-offscreen searched in the segment, not the regex inner:
+        # inner truncates at the first </span></span>, which can cut
+        # the offscreen span's own close (extra-class fixture).
+        off = _OFFSCREEN_RE.search(segment)
         price = parse_price(off.group(1)) if off else None
         if price:
             return price
-        whole = _WHOLE_RE.search(inner)
-        frac = _FRAC_RE.search(inner)
+        # Whole+fraction fallback (manager order 4883 fix 2): search the
+        # segment up to the NEXT a-price block, not just the regex inner
+        # — the block regex truncates inner at the a-price-decimal close,
+        # so the fraction span fell outside and 2,499.95 read 2499.0 when
+        # a-offscreen was absent. The segment is still inside the
+        # container scope the caller bounded.
+        whole = _WHOLE_RE.search(segment)
+        frac = _FRAC_RE.search(segment)
         if whole:
-            joined = whole.group(1).strip()
+            joined = whole.group(1).strip().rstrip(".,٫٬")
             if frac:
                 joined += "." + frac.group(1)
             price = parse_price(joined)
             if price:
                 return price
+    return None
+
+
+_TAG_RE = re.compile(
+    r'<(/?)([a-zA-Z][\w:-]*)((?:[^>"\']|"[^"]*"|\'[^\']*\')*?)(/?)>', re.S)
+
+
+def _container_scope(html, cid):
+    """The buy-box container element's own HTML, bounded by its closing
+    tag (manager order 4883 fix 1, 2026-12-13). The old fixed 9,000-char
+    slice from the container id was NOT bounded by the container close:
+    an empty container followed within 9,000 chars by a carousel price
+    read that carousel price as the product price (parser-fixture
+    syn_carousel_trap). Balancing same-tag opens/closes finds the real
+    end; a container with no closing tag yields None (no price — the
+    safe direction, never a price from outside)."""
+    idx = html.find(f'id="{cid}"')
+    if idx < 0:
+        return None
+    start = html.rfind("<", 0, idx)
+    if start < 0:
+        return None
+    m = _TAG_RE.match(html, start)
+    if not m or m.group(1):
+        return None
+    if m.group(4) == "/":
+        return html[start:m.end()]
+    tag = m.group(2).lower()
+    depth = 1
+    for t in _TAG_RE.finditer(html, m.end()):
+        if t.group(2).lower() != tag:
+            continue
+        if t.group(1) == "/":
+            depth -= 1
+            if depth == 0:
+                return html[start:t.end()]
+        elif t.group(4) != "/":
+            depth += 1
     return None
 
 
@@ -165,12 +229,17 @@ def extract_price(html):
         price = parse_price(m.group(1)) if m else None
         if price:
             return price
-    # Layer 2: inside buy-box containers only.
+    # Layer 2: inside buy-box containers only, bounded by each
+    # container's closing tag — never a price from outside it.
     for cid in CONTAINERS:
-        idx = html.find(f'id="{cid}"')
-        if idx < 0:
+        scope = _container_scope(html, cid)
+        if scope is None:
             continue
-        price = _price_in_slice(html[idx:idx + 9000])
+        # No char cap inside the bounded scope (fix 3): a price
+        # >9,000 chars into its own container is still the buy-box
+        # price; the closing-tag bound is what keeps outside
+        # (carousel/other-product) prices out.
+        price = _price_in_slice(scope)
         if price:
             return price
     return None
@@ -184,22 +253,35 @@ def has_buybox_container(html):
 
 
 def classify(html, status_code, final_url, asin):
+    # Three-way no-price classification (manager order 4883,
+    # 2026-12-13) — MEASUREMENT ONLY, no alert/gate logic reads it:
+    #   container_absent — no buy-box container at all (light page or
+    #     a possible Amazon selector change; the two look identical)
+    #   buybox_empty — container present, buy box empty (drawer-only
+    #     or unavailable)
+    #   blocked — blocked page
     if status_code != 200 or any(m in html for m in BLOCK_MARKERS):
-        return {"status": "blocked", "price": None}
+        return {"status": "blocked", "price": None,
+                "no_price_class": "blocked"}
     m = re.search(r"/dp/([A-Z0-9]{10})", final_url or "")
     if m and m.group(1) != asin:
-        return {"status": "no_price", "price": None, "detail": "redirect"}
+        return {"status": "no_price", "price": None, "detail": "redirect",
+                "no_price_class": ("buybox_empty" if has_buybox_container(html)
+                                   else "container_absent")}
     price = extract_price(html)
     if price:
         return {"status": "priced", "price": price}
     if any(mk in html for mk in OOS_MARKERS):
-        return {"status": "out_of_stock", "price": None}
+        return {"status": "out_of_stock", "price": None,
+                "no_price_class": ("buybox_empty" if has_buybox_container(html)
+                                   else "container_absent")}
     # light page: full-size 200 response but NO buy-box container at all
     # (Amazon served a stripped page). Recorded per scan in the status —
     # manager's proposal (msg 1704): a rising light rate is the early
     # warning that sessions need warming before the scan.
-    return {"status": "no_price", "price": None,
-            "light": not has_buybox_container(html)}
+    light = not has_buybox_container(html)
+    return {"status": "no_price", "price": None, "light": light,
+            "no_price_class": "container_absent" if light else "buybox_empty"}
 
 
 PROXY_URL = os.environ.get("MONITOR_PROXY_URL") or None
@@ -587,12 +669,22 @@ def _summarize(baselines, results, run_at, duration):
     # fall back to the recorded route of blocked pages.
     blocked_by_route = {"direct": 0, "proxy": 0}
     light = 0
+    # Three-way no-price split (manager order 4883): measurement only.
+    no_price_classes = {"container_absent": 0, "buybox_empty": 0,
+                        "blocked": 0}
     candidates = []
     full = {}
     for asin, res in results.items():
         counts[res["status"]] = counts.get(res["status"], 0) + 1
         if res.get("light"):
             light += 1
+        cls = res.get("no_price_class") or (
+            "blocked" if res["status"] == "blocked" else
+            "container_absent" if res.get("light") else
+            "buybox_empty" if res["status"] in ("no_price", "out_of_stock")
+            else None)
+        if cls in no_price_classes:
+            no_price_classes[cls] += 1
         routes[res.get("route", "direct")] = routes.get(res.get("route", "direct"), 0) + 1
         if res.get("blocked_on"):
             for r in res["blocked_on"]:
@@ -612,6 +704,8 @@ def _summarize(baselines, results, run_at, duration):
             entry["half"] = res["half"]
         if res.get("light"):
             entry["light"] = True
+        if res.get("no_price_class"):
+            entry["no_price_class"] = res["no_price_class"]
         if res.get("blocked_on"):
             entry["blocked_on"] = res["blocked_on"]
         if res["status"] == "priced" and res["price"] <= base * (1 - DROP_THRESHOLD):
@@ -640,6 +734,7 @@ def _summarize(baselines, results, run_at, duration):
         "priced_rate": round(counts["priced"] / max(len(baselines), 1) * 100, 1),
         "light_pages": light,
         "light_rate": round(light / max(len(baselines), 1) * 100, 1),
+        "no_price_classes": no_price_classes,
         "routes": routes,
         "duration_secs": duration,
         "candidates": candidates,
@@ -686,10 +781,19 @@ def _half_summary(results, half_info):
                   "out_of_stock": 0}
         blocked_by_route = {"direct": 0, "proxy": 0}
         light = 0
+        no_price_classes = {"container_absent": 0, "buybox_empty": 0,
+                            "blocked": 0}
         for r in items.values():
             counts[r["status"]] = counts.get(r["status"], 0) + 1
             if r.get("light"):
                 light += 1
+            cls = r.get("no_price_class") or (
+                "blocked" if r["status"] == "blocked" else
+                "container_absent" if r.get("light") else
+                "buybox_empty" if r["status"] in ("no_price", "out_of_stock")
+                else None)
+            if cls in no_price_classes:
+                no_price_classes[cls] += 1
             if r.get("blocked_on"):
                 for rt in r["blocked_on"]:
                     blocked_by_route[rt] = blocked_by_route.get(rt, 0) + 1
@@ -709,6 +813,7 @@ def _half_summary(results, half_info):
                                  * 100, 1),
             "light_pages": light,
             "light_rate": round(light / max(len(items), 1) * 100, 1),
+            "no_price_classes": no_price_classes,
             "started_at": info.get("started_at"),
             "ended_at": info.get("ended_at"),
             # route_first is None when no partial recorded which route
