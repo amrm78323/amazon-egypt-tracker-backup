@@ -1,6 +1,6 @@
 {
  "warmup8_for_utc_hours": [
-  21
+  22
  ],
- "note": "activated 2026-12-13 21:44 EET after 18:23Z round gate-failed (zero priced controls, wave) and 19:53Z round already started 19:42Z without flag; applies to 21:23Z round first-executed half warm-up 8 vs second half 3 control (manager msgs 4970/4973)"
+ "note": "deferred 2026-12-13 23:20 EET: 21:23Z round started early 20:56Z (hour 20) so flag [21] did not apply, half2 skipped blocked 64.3%; applies to 22:53Z round first-executed half warm-up 8 vs second half 3 control"
 }
