@@ -46,6 +46,13 @@ TIMEOUT = 30
 # drop, revert this list. The three ASINs were priced identically in
 # both previous runs (stable, load fine).
 WARMUP_ASINS = ["B0HFPJYFJ7", "B0HFQDXV3P", "B0HFQKH5B3"]
+# Extended warm-up pool for the one-variable experiment (manager
+# msg 4970, 2026-12-13): --warmup-pages 8 warms on all eight;
+# default stays 3. Extra five are the router's proven primers.
+WARMUP_ASINS_EXTENDED = WARMUP_ASINS + ["B0GCTQ3J5W", "B0DJC76SM3",
+                                        "B0H4Z7686K", "B0H68JT4HK",
+                                        "B0GSMZ7M3G"]
+WARMUP_PAGES = 3
 
 BLOCK_MARKERS = (
     "Robot Check",
@@ -299,7 +306,7 @@ def _session():
     if s is None:
         s = creq.Session()
         _tls.session = s
-        for asin in WARMUP_ASINS:
+        for asin in WARMUP_ASINS_EXTENDED[:WARMUP_PAGES]:
             try:
                 s.get(f"https://www.amazon.eg/dp/{asin}",
                       impersonate="chrome", timeout=TIMEOUT)
@@ -1010,14 +1017,19 @@ def main():
     ap.add_argument("--shard", type=int, default=None)
     ap.add_argument("--of", type=int, default=None)
     ap.add_argument("--partial-out", default=None)
+    ap.add_argument("--warmup-pages", type=int, default=3,
+                    help="session warm-up pages (default 3; 8 = "
+                    "first-half experiment, manager msg 4970)")
     ap.add_argument("--proxy-first", action="store_true",
                     help="spare-IP proxy first, direct fallback "
                     "(split-run second half, manager msg 2360)")
     ap.add_argument("--merge", default=None,
                     help="directory of shard partials to merge")
     args = ap.parse_args()
-    global PROXY_FIRST
+    global PROXY_FIRST, WARMUP_PAGES
     PROXY_FIRST = args.proxy_first
+    WARMUP_PAGES = max(1, min(args.warmup_pages,
+                              len(WARMUP_ASINS_EXTENDED)))
     if args.gate:
         return run_gate()
     if args.merge:

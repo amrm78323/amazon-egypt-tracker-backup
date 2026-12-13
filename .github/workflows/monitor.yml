@@ -131,7 +131,18 @@ jobs:
             SHARD=$(( (SHARD + 2) % 4 ))
             echo "half order swapped (msg 4670): first job scans shard $SHARD"
           fi
-          python3 tools/monitor_scan.py $PF \
+          # One-round first-half warm-up experiment (manager msg 4970,
+          # 2026-12-13): meta/warmup-experiment.json naming this UTC
+          # hour warms the FIRST-executed half on 8 pages (second half
+          # stays 3 as control); self-expires, empty list = off.
+          WU=""
+          if python3 -c "import json,datetime,sys; f=json.load(open('meta/warmup-experiment.json')); h=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H'); sys.exit(0 if h in f.get('warmup8_for_utc_hours',[]) else 1)" 2>/dev/null; then
+            WU="--warmup-pages 8"
+            echo "first half warm-up: 8 pages (experiment, msg 4970)"
+          else
+            echo "first half warm-up: 3 pages (default)"
+          fi
+          python3 tools/monitor_scan.py $PF $WU \
             --shard $SHARD --of 4 \
             --partial-out partial-${{ matrix.shard }}.json
 
