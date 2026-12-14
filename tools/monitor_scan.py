@@ -522,9 +522,12 @@ def run_gate():
     # controls priced. Each round re-fetches only still-non-clean
     # controls; a priced read is kept and never overwritten by a later
     # worse read.
+    attempts = {a: 1 for a in GOLDEN}
     for _round in range(3):
         retry_asins = [a for a, e in GOLDEN.items()
                        if _needs_retry(a, e, results[a])]
+        for a in retry_asins:
+            attempts[a] += 1
         if not retry_asins:
             break
         print(f"gate: retrying {len(retry_asins)} control(s) "
@@ -663,6 +666,14 @@ def run_gate():
         "total": len(GOLDEN),
         "priced_controls_passed": priced_passed,
         "retried": retry_asins,
+        # Per-control state + attempts (manager msg 5082, 2026-12-14):
+        # beside the round light rate, so wave vs extraction reads
+        # directly. Logging only — gate logic unchanged.
+        "controls": {a: {"expected": e, "status": results[a]["status"],
+                         "detail": results[a].get("detail"),
+                         "attempts": attempts.get(a, 1),
+                         "outcome": outcome.get(a)}
+                     for a, e in GOLDEN.items()},
         "result": failures == 0,
     }
     watch_dirty = True
