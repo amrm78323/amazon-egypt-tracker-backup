@@ -103,7 +103,10 @@ GOLDEN = {
 # candidate for B0DPRBBRQL (priced control returning light/no_price
 # repeatedly). Fetched and logged every gate round, NEVER gating.
 # Swap only after a full shadow round priced on every attempt.
-SHADOW_CONTROLS = {"B000OCQ17K": "priced"}  # priced direct @ 3,645 round 14:54Z
+SHADOW_CONTROLS = {"B00ETN6P4E": "priced"}  # priced @ 2,250 round 14:54Z (B000OCQ17K dropped: 1 left, variant mismatch live 2026-12-14)
+# Drawer-only controls: buy box empty, single NEW offer in drawer,
+# live-verified. Static gate can never read drawer price -> skip.
+DRAWER_ONLY = {"B0CG26X7SX", "B0DPRBBRQL"}  # B0DPRBBRQL live 2026-12-14: buy box empty, drawer single NEW 27,799 ElKahraba/Amazon
 
 GATE_WATCH_PATH = os.path.join(ROOT, "meta", "gate-watch.json")
 GATE_FLIP_TOLERANCE = 0.02
@@ -517,7 +520,7 @@ def run_gate():
         if expected == "priced":
             if got["status"] == "priced":
                 return False
-            if asin == "B0CG26X7SX" and got["status"] == "no_price":
+            if asin in DRAWER_ONLY and got["status"] == "no_price":
                 return False  # drawer-only: expected, see below
             return True
         return got["status"] != "no_price"
@@ -627,7 +630,7 @@ def run_gate():
             outcome[asin] = "skip"
             line += "  (control light — wave, not extraction — not evaluated)"
         elif expected == "priced" and got["status"] != "priced":
-            if asin == "B0CG26X7SX" and got["status"] == "no_price":
+            if asin in DRAWER_ONLY and got["status"] == "no_price":
                 # Drawer-only control (manager msgs 2541/2568/2572/2574):
                 # the control's offer lives in the drawer (buy box empty),
                 # and the drawer is NOT in static HTML (proven 2026-12-05)
