@@ -1,9 +1,9 @@
 {
  "warmup8_for_utc_hours": [
-  "2026-12-14T12",
-  "2026-12-14T13",
-  "2026-12-14T14",
-  "2026-12-14T15"
+  "2026-12-14T15",
+  "2026-12-14T16",
+  "2026-12-14T17",
+  "2026-12-14T18"
  ],
- "note": "manager msg 5104 2026-12-14: primer warm-up experiment next round; success light <=half of 24.6% or <10% with no priced drop vs 11:55Z (priced 1956)"
+ "note": "manager msg 5124: keep warmup8 for half-order trial round (first_half=1), compare vs 14:54Z"
 }
