@@ -668,7 +668,7 @@ def run_gate():
         print("gate: zero priced controls passed — no priced evidence")
     shadow = {}
     for _sa, _se in SHADOW_CONTROLS.items():
-        _got = fetch_one(_sa)
+        _got = fetch_one(_sa)[1]
         shadow[_sa] = {"expected": _se, "status": _got["status"],
                        "price": _got.get("price"),
                        "detail": _got.get("detail")}
