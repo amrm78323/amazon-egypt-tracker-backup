@@ -1,9 +1,9 @@
 {
-  "time": "2026-12-14T01:44:56.088904+00:00",
-  "cycle": 987,
-  "last_action": "dispatched monitor (overdue)",
-  "last_successful_scan_at": "2026-12-13T22:44:17.434013+00:00",
-  "last_successful_scan_age_secs": 10838,
-  "gate_failures_consecutive": 1,
+  "time": "2026-12-14T02:00:05.612997+00:00",
+  "cycle": 988,
+  "last_action": "none",
+  "last_successful_scan_at": "2026-12-14T01:58:31.618519+00:00",
+  "last_successful_scan_age_secs": 93,
+  "gate_failures_consecutive": 0,
   "alert": null
 }
