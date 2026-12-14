@@ -292,6 +292,21 @@ def classify(html, status_code, final_url, asin):
 
 
 PROXY_URL = os.environ.get("MONITOR_PROXY_URL") or None
+# Light-rate-by-minute logging (manager msg 5072, 2026-12-14): the
+# 660 light pages of the 09:02Z round sat entirely in the later-run
+# half, so each result is stamped with the minute (from this shard's
+# scan start, warm-up included) in which it completed. Logging only —
+# no routing, price, or gate behaviour reads it. Set by run_scan;
+# None in gate mode, where nothing is stamped.
+SCAN_T0 = None
+
+
+def _stamp_minute(res):
+    if SCAN_T0 is not None:
+        res["minute"] = int((time.time() - SCAN_T0) // 60)
+    return res
+
+
 PROXY_FIRST = False  # set by --proxy-first: spare-IP proxy first, direct
 # fallback. Used by the split-run second half (manager msg 2360,
 # 2026-12-05): half 2 goes through the spare-egress proxy first.
@@ -369,16 +384,16 @@ def fetch_one(asin):
                 continue  # try the other route for a full page
             last = light_fallback
             last["blocked_on"] = blocked_on
-            return asin, last
+            return asin, _stamp_minute(last)
         if last["status"] != "blocked":
             last["route"] = "proxy" if use_proxy else "direct"
             last["blocked_on"] = blocked_on
-            return asin, last
+            return asin, _stamp_minute(last)
     if light_fallback is not None:
         last = light_fallback
     last["route"] = last.get("route") or ("proxy" if PROXY_URL else "direct")
     last["blocked_on"] = blocked_on
-    return asin, last
+    return asin, _stamp_minute(last)
 
 
 def load_baselines():
@@ -663,6 +678,45 @@ def run_gate():
     return 0
 
 
+def _minute_bucket():
+    return {"total": 0, "light": 0, "priced": 0, "blocked": 0}
+
+
+def _light_by_minute(results):
+    """Light rate per minute from scan start (manager msg 5072,
+    2026-12-14) — diagnostic only, no router change: minute ->
+    {total, light, priced, blocked, light_rate, by_route, by_half},
+    so a light wave's onset inside a round reads directly against
+    route and half. Results without a minute stamp (partials from
+    before this logging) are skipped, never guessed; an empty dict
+    means no stamped results, stated honestly."""
+    out = {}
+    for res in results.values():
+        minute = res.get("minute")
+        if minute is None:
+            continue
+        slot = out.setdefault(str(minute), {
+            **_minute_bucket(), "by_route": {}, "by_half": {}})
+        buckets = [slot,
+                   slot["by_route"].setdefault(
+                       res.get("route", "direct"), _minute_bucket())]
+        if res.get("half"):
+            buckets.append(slot["by_half"].setdefault(
+                str(res["half"]), _minute_bucket()))
+        for b in buckets:
+            b["total"] += 1
+            if res.get("light"):
+                b["light"] += 1
+            if res["status"] == "priced":
+                b["priced"] += 1
+            elif res["status"] == "blocked":
+                b["blocked"] += 1
+    for slot in out.values():
+        slot["light_rate"] = round(
+            slot["light"] / max(slot["total"], 1) * 100, 1)
+    return dict(sorted(out.items(), key=lambda kv: int(kv[0])))
+
+
 def _summarize(baselines, results, run_at, duration):
     counts = {"priced": 0, "blocked": 0, "no_price": 0, "out_of_stock": 0}
     routes = {"direct": 0, "proxy": 0}
@@ -709,6 +763,8 @@ def _summarize(baselines, results, run_at, duration):
         # Both are additive — older readers ignore unknown keys.
         if res.get("half"):
             entry["half"] = res["half"]
+        if res.get("minute") is not None:
+            entry["minute"] = res["minute"]
         if res.get("light"):
             entry["light"] = True
         if res.get("no_price_class"):
@@ -741,6 +797,9 @@ def _summarize(baselines, results, run_at, duration):
         "priced_rate": round(counts["priced"] / max(len(baselines), 1) * 100, 1),
         "light_pages": light,
         "light_rate": round(light / max(len(baselines), 1) * 100, 1),
+        # Per-minute light curve (manager msg 5072): diagnostic
+        # logging only; {} when no result carries a minute stamp.
+        "light_by_minute": _light_by_minute(results),
         "no_price_classes": no_price_classes,
         "routes": routes,
         "duration_secs": duration,
@@ -820,6 +879,7 @@ def _half_summary(results, half_info):
                                  * 100, 1),
             "light_pages": light,
             "light_rate": round(light / max(len(items), 1) * 100, 1),
+            "light_by_minute": _light_by_minute(items),
             "no_price_classes": no_price_classes,
             "started_at": info.get("started_at"),
             "ended_at": info.get("ended_at"),
@@ -918,6 +978,8 @@ def run_scan(results_path, shard=None, of=None, partial_out=None):
     print(f"monitor scan: {len(asins)} items"
           + (f" (shard {shard}/{of})" if shard is not None else ""))
     t0 = time.time()
+    global SCAN_T0
+    SCAN_T0 = t0  # minute stamps count from this shard's scan start
     results = {}
     with ThreadPoolExecutor(max_workers=WORKERS) as ex:
         for asin, res in ex.map(fetch_one, asins):
