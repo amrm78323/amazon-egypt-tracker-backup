@@ -99,6 +99,12 @@ GOLDEN = {
 # Pin rule (manager suggestion, msg 2050): a product that would flip a
 # SECOND time within 7 days is pinned for manual review instead of
 # auto-flipping, so a fluctuating price cannot flip back and forth.
+# Shadow control (manager msgs 5129/5131, 2026-12-14): replacement
+# candidate for B0DPRBBRQL (priced control returning light/no_price
+# repeatedly). Fetched and logged every gate round, NEVER gating.
+# Swap only after a full shadow round priced on every attempt.
+SHADOW_CONTROLS = {"B000OCQ17K": "priced"}  # priced direct @ 3,645 round 14:54Z
+
 GATE_WATCH_PATH = os.path.join(ROOT, "meta", "gate-watch.json")
 GATE_FLIP_TOLERANCE = 0.02
 GATE_PIN_WINDOW_DAYS = 7
@@ -660,6 +666,14 @@ def run_gate():
     if priced_passed == 0:
         failures += 1
         print("gate: zero priced controls passed — no priced evidence")
+    shadow = {}
+    for _sa, _se in SHADOW_CONTROLS.items():
+        _got = fetch_one(_sa)
+        shadow[_sa] = {"expected": _se, "status": _got["status"],
+                       "price": _got.get("price"),
+                       "detail": _got.get("detail")}
+        print(f"  shadow {_sa}: {_got['status']}"
+              + (f" @ {_got['price']}" if _got.get("price") else ""))
     watch["last_gate"] = {
         "at": gate_at,
         "passed": passed, "failed": failed, "skipped": skipped,
@@ -674,6 +688,7 @@ def run_gate():
                          "attempts": attempts.get(a, 1),
                          "outcome": outcome.get(a)}
                      for a, e in GOLDEN.items()},
+        "shadow": shadow,
         "result": failures == 0,
     }
     watch_dirty = True
