@@ -1,6 +1,9 @@
 {
  "warmup8_for_utc_hours": [
-  22
+  "2026-12-14T12",
+  "2026-12-14T13",
+  "2026-12-14T14",
+  "2026-12-14T15"
  ],
- "note": "deferred 2026-12-13 23:20 EET: 21:23Z round started early 20:56Z (hour 20) so flag [21] did not apply, half2 skipped blocked 64.3%; applies to 22:53Z round first-executed half warm-up 8 vs second half 3 control"
+ "note": "manager msg 5104 2026-12-14: primer warm-up experiment next round; success light <=half of 24.6% or <10% with no priced drop vs 11:55Z (priced 1956)"
 }
