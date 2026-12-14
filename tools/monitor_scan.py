@@ -666,14 +666,21 @@ def run_gate():
     if priced_passed == 0:
         failures += 1
         print("gate: zero priced controls passed — no priced evidence")
+    # Shadow isolation (manager msg 5142): catch/log only — a shadow
+    # failure must never crash the gate or block saving gate-watch.
     shadow = {}
     for _sa, _se in SHADOW_CONTROLS.items():
-        _got = fetch_one(_sa)[1]
-        shadow[_sa] = {"expected": _se, "status": _got["status"],
-                       "price": _got.get("price"),
-                       "detail": _got.get("detail")}
-        print(f"  shadow {_sa}: {_got['status']}"
-              + (f" @ {_got['price']}" if _got.get("price") else ""))
+        try:
+            _got = fetch_one(_sa)[1]
+            shadow[_sa] = {"expected": _se, "status": _got["status"],
+                           "price": _got.get("price"),
+                           "detail": _got.get("detail")}
+            print(f"  shadow {_sa}: {_got['status']}"
+                  + (f" @ {_got['price']}" if _got.get("price") else ""))
+        except Exception as _e:  # noqa: BLE001 - isolation by design
+            shadow[_sa] = {"expected": _se, "status": "error",
+                           "detail": f"{type(_e).__name__}: {_e}"}
+            print(f"  shadow {_sa}: ERROR {_e} (isolated, gate continues)")
     watch["last_gate"] = {
         "at": gate_at,
         "passed": passed, "failed": failed, "skipped": skipped,
