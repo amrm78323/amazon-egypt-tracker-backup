@@ -1,9 +1,9 @@
 {
-  "time": "2026-12-14T17:59:56.913622+00:00",
-  "cycle": 1052,
-  "last_action": "dispatched monitor (overdue)",
+  "time": "2026-12-14T18:14:56.864871+00:00",
+  "cycle": 1053,
+  "last_action": "none",
   "last_successful_scan_at": "2026-12-14T14:54:21.309141+00:00",
-  "last_successful_scan_age_secs": 11135,
-  "gate_failures_consecutive": 2,
-  "alert": "monitor gate failed 2 consecutive runs; last successful scan 3.1 h ago"
+  "last_successful_scan_age_secs": 12035,
+  "gate_failures_consecutive": 4,
+  "alert": "monitor gate failed 4 consecutive runs; last successful scan 3.3 h ago"
 }
