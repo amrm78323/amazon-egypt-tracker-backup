@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T19:50:16.602735+00:00",
+  "generated_at": "2026-12-16T20:50:17.125126+00:00",
   "files": [
     {
       "name": "newlist-verified.txt",
@@ -34,7 +34,7 @@
     {
       "name": "gas-cookers-price-watch-state.json",
       "size": 43309,
-      "sha256": "9f7c2871f7643d6deaf37ef5104fdb04983850f58c3e11ff969954256e4f58a0"
+      "sha256": "860dfad09d180c877f1ca226b49caf13a1cc2d5ee928cc35121e049116c22146"
     },
     {
       "name": "gas-cookers-price-watch-list.json",
@@ -68,8 +68,8 @@
     },
     {
       "name": "deals-scan-state.json",
-      "size": 427649,
-      "sha256": "1dd57ad263780f40c6896bbdb915285176e422c70840798edb31308b0694e68f"
+      "size": 429013,
+      "sha256": "5eac0d9b1ce48258e28d146929f0f51bae01033a5c38b9abb85935c6d43f159c"
     }
   ]
 }
