@@ -1,9 +1,9 @@
 {
-  "time": "2026-12-17T07:14:57.625590+00:00",
-  "cycle": 1297,
+  "time": "2026-12-17T07:29:56.770528+00:00",
+  "cycle": 1298,
   "last_action": "none",
   "last_successful_scan_at": "2026-12-17T04:30:45.088737+00:00",
-  "last_successful_scan_age_secs": 9852,
+  "last_successful_scan_age_secs": 10751,
   "gate_failures_consecutive": 1,
   "alert": null
 }
