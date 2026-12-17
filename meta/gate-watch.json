@@ -13,7 +13,7 @@
  ],
  "pinned": {},
  "last_gate": {
-  "at": "2026-12-16T23:16:50.043642+00:00",
+  "at": "2026-12-17T01:28:12.190967+00:00",
   "passed": 3,
   "failed": 0,
   "skipped": 3,
@@ -27,7 +27,7 @@
     "expected": "no_price",
     "status": "no_price",
     "detail": null,
-    "attempts": 3,
+    "attempts": 1,
     "outcome": "pass"
    },
    "B01MSZQ37V": {
@@ -69,7 +69,7 @@
   "shadow": {
    "B00ETN6P4E": {
     "expected": "priced",
-    "status": "blocked",
+    "status": "no_price",
     "price": null,
     "detail": null
    }
