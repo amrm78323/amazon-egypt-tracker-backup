@@ -13,7 +13,7 @@
  ],
  "pinned": {},
  "last_gate": {
-  "at": "2026-12-18T19:14:21.448580+00:00",
+  "at": "2026-12-18T20:21:02.343147+00:00",
   "passed": 6,
   "failed": 0,
   "skipped": 0,
@@ -67,8 +67,8 @@
   "shadow": {
    "B00ETN6P4E": {
     "expected": "priced",
-    "status": "blocked",
-    "price": null,
+    "status": "priced",
+    "price": 2250.0,
     "detail": null
    }
   },
