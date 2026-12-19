@@ -135,13 +135,11 @@ jobs:
           # 2026-12-13): meta/warmup-experiment.json naming this UTC
           # hour warms the FIRST-executed half on 8 pages (second half
           # stays 3 as control); self-expires, empty list = off.
-          WU=""
-          if python3 -c "import json,datetime,sys; f=json.load(open('meta/warmup-experiment.json')); h=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H'); sys.exit(0 if h in f.get('warmup8_for_utc_hours',[]) else 1)" 2>/dev/null; then
-            WU="--warmup-pages 8"
-            echo "first half warm-up: 8 pages (experiment, msg 4970)"
-          else
-            echo "first half warm-up: 3 pages (default)"
-          fi
+          # Two-round warm-up lengthening trial (manager msg 5768,
+          # 2026-12-19): 8 warm-up pages per half (was 3); revert to
+          # 3 if reblocked stays >50% after two full rounds.
+          WU="--warmup-pages 8"
+          echo "first half warm-up: 8 pages (trial, msg 5768)"
           python3 tools/monitor_scan.py $PF $WU \
             --shard $SHARD --of 4 \
             --partial-out partial-${{ matrix.shard }}.json
@@ -300,14 +298,14 @@ jobs:
       - name: Install fetcher
         run: pip install "curl_cffi==0.17.0"
 
-      - name: Calm down before half 2 (15 min at noon, 10 min otherwise)
+      - name: Calm down before half 2 (20 min at noon, 15 min otherwise — trial msg 5768)
         run: |
           HOUR=$(date -u +%H)
           if [ "$HOUR" = "10" ]; then
-            echo "noon round (10:xx UTC) — 15-minute calm (manager msg 2820 trial)"
-            sleep 900
+            echo "noon round (10:xx UTC) — 20-minute calm (trial, manager msg 5768)"
+            sleep 1200
           else
-            sleep 600
+            sleep 900
           fi
 
       - name: Open private proxy tunnel (optional — spare egress on sourcing-vps)
@@ -348,12 +346,12 @@ jobs:
           fi
           if [ "$HALF2_PROXY_FIRST" = "true" ]; then
             echo "half 2 route: spare-IP proxy first (direct was the bottleneck in half 1)"
-            python3 tools/monitor_scan.py --proxy-first \
+            python3 tools/monitor_scan.py --proxy-first --warmup-pages 8 \
               --shard $SHARD --of 4 \
               --partial-out partial-${{ matrix.shard }}.json
           else
             echo "half 2 route: direct first (proxy was the bottleneck in half 1)"
-            python3 tools/monitor_scan.py \
+            python3 tools/monitor_scan.py --warmup-pages 8 \
               --shard $SHARD --of 4 \
               --partial-out partial-${{ matrix.shard }}.json
           fi
