@@ -13,15 +13,15 @@
  ],
  "pinned": {},
  "last_gate": {
-  "at": "2026-12-23T11:27:36.517049+00:00",
-  "passed": 4,
+  "at": "2026-12-23T13:28:36.464567+00:00",
+  "passed": 5,
   "failed": 0,
-  "skipped": 2,
+  "skipped": 1,
   "total": 6,
-  "priced_controls_passed": 3,
+  "priced_controls_passed": 4,
   "retried": [
    "B08Y8VMLYL",
-   "B01MSZQ37V"
+   "B0CG26X7SX"
   ],
   "controls": {
    "B08Y8VMLYL": {
@@ -33,16 +33,16 @@
    },
    "B01MSZQ37V": {
     "expected": "priced",
-    "status": "blocked",
+    "status": "priced",
     "detail": null,
-    "attempts": 4,
-    "outcome": "skip"
+    "attempts": 2,
+    "outcome": "pass"
    },
    "B0DTG93673": {
     "expected": "no_price",
     "status": "no_price",
     "detail": null,
-    "attempts": 1,
+    "attempts": 3,
     "outcome": "pass"
    },
    "B0DPRBBRQL": {
@@ -56,14 +56,14 @@
     "expected": "priced",
     "status": "priced",
     "detail": null,
-    "attempts": 1,
+    "attempts": 2,
     "outcome": "pass"
    },
    "B0CG26X7SX": {
     "expected": "priced",
     "status": "priced",
     "detail": null,
-    "attempts": 2,
+    "attempts": 4,
     "outcome": "pass"
    }
   },
