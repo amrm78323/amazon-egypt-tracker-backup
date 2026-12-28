@@ -13,7 +13,7 @@
  ],
  "pinned": {},
  "last_gate": {
-  "at": "2026-12-28T17:31:13.838339+00:00",
+  "at": "2026-12-28T19:18:10.722847+00:00",
   "passed": 2,
   "failed": 0,
   "skipped": 4,
@@ -28,7 +28,7 @@
     "expected": "no_price",
     "status": "no_price",
     "detail": null,
-    "attempts": 2,
+    "attempts": 1,
     "outcome": "pass"
    },
    "B01MSZQ37V": {
