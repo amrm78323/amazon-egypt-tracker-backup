@@ -13,7 +13,7 @@
  ],
  "pinned": {},
  "last_gate": {
-  "at": "2026-12-29T17:30:18.777858+00:00",
+  "at": "2026-12-29T18:15:19.647965+00:00",
   "passed": 4,
   "failed": 1,
   "skipped": 1,
@@ -26,7 +26,7 @@
   "controls": {
    "B08Y8VMLYL": {
     "expected": "no_price",
-    "status": "out_of_stock",
+    "status": "blocked",
     "detail": null,
     "attempts": 4,
     "outcome": "skip"
