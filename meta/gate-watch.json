@@ -13,49 +13,48 @@
  ],
  "pinned": {},
  "last_gate": {
-  "at": "2027-01-01T07:40:47.817337+00:00",
-  "passed": 1,
+  "at": "2027-01-01T08:38:16.244827+00:00",
+  "passed": 2,
   "failed": 0,
-  "skipped": 5,
+  "skipped": 4,
   "total": 6,
-  "priced_controls_passed": 0,
+  "priced_controls_passed": 1,
   "retried": [
-   "B01MSZQ37V",
-   "B0DTG93673",
+   "B08Y8VMLYL",
    "B07MVV66DH"
   ],
   "controls": {
    "B08Y8VMLYL": {
-    "expected": "no_price",
-    "status": "no_price",
-    "detail": null,
-    "attempts": 1,
-    "outcome": "pass"
-   },
-   "B01MSZQ37V": {
-    "expected": "priced",
-    "status": "no_price",
-    "detail": null,
-    "attempts": 4,
-    "outcome": "skip"
-   },
-   "B0DTG93673": {
     "expected": "no_price",
     "status": "blocked",
     "detail": null,
     "attempts": 4,
     "outcome": "skip"
    },
+   "B01MSZQ37V": {
+    "expected": "priced",
+    "status": "priced",
+    "detail": null,
+    "attempts": 2,
+    "outcome": "pass"
+   },
+   "B0DTG93673": {
+    "expected": "no_price",
+    "status": "no_price",
+    "detail": null,
+    "attempts": 2,
+    "outcome": "pass"
+   },
    "B0DPRBBRQL": {
     "expected": "priced",
     "status": "no_price",
     "detail": null,
-    "attempts": 1,
+    "attempts": 2,
     "outcome": "skip"
    },
    "B07MVV66DH": {
     "expected": "priced",
-    "status": "no_price",
+    "status": "blocked",
     "detail": null,
     "attempts": 4,
     "outcome": "skip"
@@ -64,18 +63,18 @@
     "expected": "priced",
     "status": "no_price",
     "detail": null,
-    "attempts": 1,
+    "attempts": 2,
     "outcome": "skip"
    }
   },
   "shadow": {
    "B00ETN6P4E": {
     "expected": "priced",
-    "status": "blocked",
-    "price": null,
+    "status": "priced",
+    "price": 3869.99,
     "detail": null
    }
   },
-  "result": false
+  "result": true
  }
 }
