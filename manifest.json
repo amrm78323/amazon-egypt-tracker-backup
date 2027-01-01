@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T11:50:14.705453+00:00",
+  "generated_at": "2027-01-01T12:50:14.535393+00:00",
   "files": [
     {
       "name": "newlist-verified.txt",
@@ -33,8 +33,8 @@
     },
     {
       "name": "gas-cookers-price-watch-state.json",
-      "size": 42272,
-      "sha256": "cfdfc17b0509f09e3d1963cb00e1079d4a6192a7c8e4f4d85712a11a6ea12702"
+      "size": 46672,
+      "sha256": "ed9d6959771bc88f7146ee8635cb2e57becd70c87434698bb50fa3a7124936f0"
     },
     {
       "name": "gas-cookers-price-watch-list.json",
