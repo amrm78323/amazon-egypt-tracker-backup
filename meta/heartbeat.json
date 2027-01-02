@@ -1,9 +1,9 @@
 {
-  "time": "2027-01-02T19:44:57.821147+00:00",
-  "cycle": 2757,
-  "last_action": "dispatched backup-integrity (overdue)",
+  "time": "2027-01-02T19:59:57.449104+00:00",
+  "cycle": 2758,
+  "last_action": "none",
   "last_successful_scan_at": "2027-01-02T17:31:28.396043+00:00",
-  "last_successful_scan_age_secs": 8009,
+  "last_successful_scan_age_secs": 8909,
   "gate_failures_consecutive": 0,
   "alert": null
 }
